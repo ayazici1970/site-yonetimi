@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Talepler - Site Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📝 Talepler ve Şikayetler</h1>
+    <a href="{{ url_for('requests.add_request') }}" class="btn btn-primary">+ Yeni Talep Ekle</a>
+</div>
+
+<!-- Filtre -->
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div style="display: flex; gap: 1rem; align-items: center;">
+        <label style="font-weight: 600;">Durum Filtresi:</label>
+        <div class="btn-group">
+            <a href="{{ url_for('requests.list_requests', status='all') }}"
+                class="btn btn-sm {% if status_filter == 'all' %}btn-primary{% else %}btn-secondary{% endif %}">
+                Tümü
+            </a>
+            <a href="{{ url_for('requests.list_requests', status='open') }}"
+                class="btn btn-sm {% if status_filter == 'open' %}btn-primary{% else %}btn-secondary{% endif %}">
+                Açık
+            </a>
+            <a href="{{ url_for('requests.list_requests', status='in_progress') }}"
+                class="btn btn-sm {% if status_filter == 'in_progress' %}btn-primary{% else %}btn-secondary{% endif %}">
+                İşlemde
+            </a>
+            <a href="{{ url_for('requests.list_requests', status='resolved') }}"
+                class="btn btn-sm {% if status_filter == 'resolved' %}btn-primary{% else %}btn-secondary{% endif %}">
+                Çözüldü
+            </a>
+            <a href="{{ url_for('requests.list_requests', status='closed') }}"
+                class="btn btn-sm {% if status_filter == 'closed' %}btn-primary{% else %}btn-secondary{% endif %}">
+                Kapatıldı
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Talep Listesi -->
+<div class="card">
+    {% if requests_list %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Sakin</th>
+                <th>Kategori</th>
+                <th>Açıklama</th>
+                <th>Öncelik</th>
+                <th>Durum</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests_list %}
+            <tr>
+                <td>{{ req.created_at[:10] }}</td>
+                <td>{{ req.resident_name or 'Genel' }}</td>
+                <td><span class="badge badge-info">{{ req.category }}</span></td>
+                <td style="max-width: 300px;">{{ req.description[:100] }}{% if req.description|length > 100 %}...{%
+                    endif %}</td>
+                <td>
+                    {% if req.priority == 'urgent' %}
+                    <span class="badge badge-danger">🔴 Acil</span>
+                    {% elif req.priority == 'high' %}
+                    <span class="badge badge-warning">🟠 Yüksek</span>
+                    {% elif req.priority == 'normal' %}
+                    <span class="badge badge-secondary">🟡 Normal</span>
+                    {% else %}
+                    <span class="badge badge-secondary">🟢 Düşük</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if req.status == 'open' %}
+                    <span class="badge badge-primary">Açık</span>
+                    {% elif req.status == 'in_progress' %}
+                    <span class="badge badge-warning">İşlemde</span>
+                    {% elif req.status == 'resolved' %}
+                    <span class="badge badge-success">Çözüldü</span>
+                    {% else %}
+                    <span class="badge badge-secondary">Kapatıldı</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('requests.update_request', request_id=req.id) }}"
+                            class="btn btn-sm btn-primary">Güncelle</a>
+                        <form method="POST" action="{{ url_for('requests.delete_request', request_id=req.id) }}"
+                            style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                onclick="return confirm('Bu talebi silmek istediğinizden emin misiniz?')">
+                                Sil
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">Henüz talep bulunmamaktadır.</p>
+    {% endif %}
+</div>
+{% endblock %}

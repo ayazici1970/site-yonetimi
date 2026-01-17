@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Aidat Oluştur - Site Yönetimi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">💰 Aylık Aidat Oluştur</h1>
+    <a href="{{ url_for('dues.list_dues') }}" class="btn btn-secondary">← Geri Dön</a>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div style="max-width: 600px;">
+            <div class="form-group">
+                <label for="month" class="form-label">Ay *</label>
+                <select id="month" name="month" class="form-control" required>
+                    <option value="">Seçiniz...</option>
+                    <option value="1">Ocak</option>
+                    <option value="2">Şubat</option>
+                    <option value="3">Mart</option>
+                    <option value="4">Nisan</option>
+                    <option value="5">Mayıs</option>
+                    <option value="6">Haziran</option>
+                    <option value="7">Temmuz</option>
+                    <option value="8">Ağustos</option>
+                    <option value="9">Eylül</option>
+                    <option value="10">Ekim</option>
+                    <option value="11">Kasım</option>
+                    <option value="12">Aralık</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="year" class="form-label">Yıl *</label>
+                <input type="number" id="year" name="year" class="form-control" value="2026" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="base_amount" class="form-label">Temel Aidat Tutarı (TL) *</label>
+                <input type="number" step="0.01" id="base_amount" name="base_amount" class="form-control" placeholder="500.00" required>
+                <small class="text-muted">Bu tutar, daire katsayısı ile çarpılarak her daire için aidat hesaplanır.</small>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">
+                <span>💾</span>
+                <span>Aidat Oluştur</span>
+            </button>
+            <a href="{{ url_for('dues.list_dues') }}" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

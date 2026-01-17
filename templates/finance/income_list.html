@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Gelirler - Site Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">💰 Gelirler</h1>
+    <a href="{{ url_for('finance.add_income') }}" class="btn btn-success">+ Yeni Gelir</a>
+</div>
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr><th>Tarih</th><th>Kategori</th><th>Açıklama</th><th>Tutar</th><th>Kaydeden</th><th>İşlem</th></tr>
+            </thead>
+            <tbody>
+                {% for income in incomes %}
+                <tr>
+                    <td>{{ income.income_date }}</td>
+                    <td><span class="badge badge-success">{{ income.category }}</span></td>
+                    <td>{{ income.description or '-' }}</td>
+                    <td><strong style="color: var(--success);">{{ "%.2f"|format(income.amount) }} ₺</strong></td>
+                    <td>{{ income.created_by_name or '-' }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('finance.delete_income', income_id=income.id) }}" style="display: inline;" onsubmit="return confirmDelete();">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted">Henüz gelir kaydı bulunmamaktadır.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

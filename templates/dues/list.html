@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Aidat Yönetimi - Site Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">💰 Aidat Yönetimi</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('dues.list_debtors') }}" class="btn btn-danger">Borçlu Listesi</a>
+    </div>
+</div>
+
+<!-- Filtre Bölümü -->
+{% if periods_by_year %}
+<div class="card" style="margin-bottom: 1.5rem;">
+    <h3 style="margin-bottom: 1rem;">🔍 Dönem Filtresi</h3>
+
+    <!-- Tümü Butonu -->
+    <div style="margin-bottom: 1rem;">
+        <a href="{{ url_for('dues.list_dues') }}"
+            class="btn {% if not month and not year %}btn-primary{% else %}btn-secondary{% endif %}">
+            📋 Tümü
+        </a>
+    </div>
+
+    <!-- Yıllara Göre Gruplanmış Aylar -->
+    {% for year_key in periods_by_year|sort(reverse=True) %}
+    <div style="margin-bottom: 1.5rem;">
+        <h4 style="color: var(--primary); margin-bottom: 0.75rem; font-size: 1.1rem;">
+            📅 {{ year_key }} Yılı
+        </h4>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            {% for month_num in range(1, 13) %}
+            {% if month_num in periods_by_year[year_key] %}
+            <a href="{{ url_for('dues.list_dues', year=year_key, month=month_num) }}"
+                class="btn btn-sm {% if month == month_num and year == year_key %}btn-primary{% else %}btn-secondary{% endif %}">
+                {{ month_names[month_num] }}
+            </a>
+            {% else %}
+            <span class="btn btn-sm"
+                style="opacity: 0.3; cursor: not-allowed; background: var(--border); color: var(--text-muted);">
+                {{ month_names[month_num] }}
+            </span>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Filtrelenmiş Görünüm (Tek Dönem) -->
+{% if month and year and dues_list is not none %}
+<div class="card">
+    <h3 style="margin-bottom: 1.5rem;">{{ month_names[month] }} {{ year }} - Aidat Listesi</h3>
+
+    {% if dues_list %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Daire</th>
+                    <th>Sakin</th>
+                    <th>Tutar</th>
+                    <th>Ödenen</th>
+                    <th>Kalan</th>
+                    <th>Durum</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dues in dues_list %}
+                <tr>
+                    <td>{{ dues.block or '' }}-{{ dues.floor or '' }}/{{ dues.number }}</td>
+                    <td>{{ dues.full_name or '-' }}</td>
+                    <td>{{ "%.2f"|format(dues.amount) }} ₺</td>
+                    <td>{{ "%.2f"|format(dues.paid_amount) }} ₺</td>
+                    <td>{{ "%.2f"|format(dues.amount + dues.late_fee - dues.paid_amount) }} ₺</td>
+                    <td><span
+                            class="badge badge-{% if dues.status == 'paid' %}success{% elif dues.status == 'partial' %}warning{% else %}danger{% endif %}">{{
+                            dues.status }}</span></td>
+                    <td><a href="{{ url_for('dues.record_dues_payment', dues_id=dues.id) }}"
+                            class="btn btn-sm btn-primary">Ödeme Kaydet</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-center text-muted" style="padding: 2rem;">Bu dönem için aidat kaydı bulunmamaktadır.</p>
+    {% endif %}
+</div>
+
+<!-- Gruplanmış Görünüm (Tüm Dönemler) -->
+{% elif grouped_dues %}
+{% for year_key in grouped_dues|sort(reverse=True) %}
+<div class="card" style="margin-bottom: 2rem;">
+    <h2 style="margin-bottom: 1.5rem; color: var(--primary);">📅 {{ year_key }} Yılı</h2>
+
+    {% for month_key in grouped_dues[year_key]|sort(reverse=True) %}
+    <div style="margin-bottom: 2rem;">
+        <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border);">
+            <h3 style="margin: 0;">{{ month_names[month_key] }} {{ year_key }}</h3>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                {% set month_dues = grouped_dues[year_key][month_key] %}
+                {% set paid_count = month_dues|selectattr('status', 'equalto', 'paid')|list|length %}
+                {% set total_count = month_dues|length %}
+                <span
+                    class="badge badge-{% if paid_count == total_count %}success{% elif paid_count > 0 %}warning{% else %}danger{% endif %}">
+                    {{ paid_count }}/{{ total_count }} Ödendi
+                </span>
+                <a href="{{ url_for('dues.list_dues', year=year_key, month=month_key) }}"
+                    class="btn btn-sm btn-primary">
+                    Detaylar
+                </a>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Daire</th>
+                        <th>Sakin</th>
+                        <th>Tutar</th>
+                        <th>Ödenen</th>
+                        <th>Kalan</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dues in grouped_dues[year_key][month_key] %}
+                    <tr>
+                        <td>{{ dues.block or '' }}-{{ dues.floor or '' }}/{{ dues.number }}</td>
+                        <td>{{ dues.full_name or '-' }}</td>
+                        <td>{{ "%.2f"|format(dues.amount) }} ₺</td>
+                        <td>{{ "%.2f"|format(dues.paid_amount) }} ₺</td>
+                        <td>{{ "%.2f"|format(dues.amount + dues.late_fee - dues.paid_amount) }} ₺</td>
+                        <td><span
+                                class="badge badge-{% if dues.status == 'paid' %}success{% elif dues.status == 'partial' %}warning{% else %}danger{% endif %}">{{
+                                dues.status }}</span></td>
+                        <td><a href="{{ url_for('dues.record_dues_payment', dues_id=dues.id) }}"
+                                class="btn btn-sm btn-primary">Ödeme Kaydet</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endfor %}
+
+{% else %}
+<div class="card">
+    <div class="text-center text-muted" style="padding: 3rem;">
+        <p style="font-size: 1.2rem; margin-bottom: 1rem;">💰 Henüz aidat kaydı bulunmamaktadır</p>
+        <p>Ödeme planı oluşturarak veya manuel aidat ekleyerek başlayabilirsiniz.</p>
+        <a href="{{ url_for('payment_plans.create_plan') }}" class="btn btn-success" style="margin-top: 1rem;">
+            Ödeme Planı Oluştur
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

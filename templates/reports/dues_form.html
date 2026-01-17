@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Aidat Raporu - Site Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">💰 Aidat Raporu</h1>
+    <a href="{{ url_for('reports.reports_home') }}" class="btn btn-secondary">← Geri</a>
+</div>
+<div class="card">
+    <form method="POST">
+        <div style="max-width: 600px;">
+            <div class="form-group">
+                <label for="year" class="form-label">Yıl Seçin</label>
+                <select id="year" name="year" class="form-control" required>
+                    <option value="">Yıl Seçin</option>
+                    {% for year_row in available_years %}
+                    <option value="{{ year_row.year }}">{{ year_row.year }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Rapor Oluştur</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

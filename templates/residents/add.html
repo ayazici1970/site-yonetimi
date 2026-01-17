@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Yeni Sakin Ekle - Site Yönetimi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">➕ Yeni Sakin Ekle</h1>
+    <a href="{{ url_for('residents.list_residents') }}" class="btn btn-secondary">← Geri Dön</a>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <div class="form-group">
+                <label for="full_name" class="form-label">Ad Soyad *</label>
+                <input type="text" id="full_name" name="full_name" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="apartment_id" class="form-label">Daire</label>
+                <select id="apartment_id" name="apartment_id" class="form-control">
+                    <option value="">Seçiniz...</option>
+                    {% for apartment in apartments %}
+                    <option value="{{ apartment.id }}">{{ apartment.block or '' }}-{{ apartment.floor or '' }}/{{ apartment.number }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="tc_no" class="form-label">TC No</label>
+                <input type="text" id="tc_no" name="tc_no" class="form-control" maxlength="11">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone" class="form-label">Telefon</label>
+                <input type="tel" id="phone" name="phone" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" id="email" name="email" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="vehicle_plate" class="form-label">Araç Plakası</label>
+                <input type="text" id="vehicle_plate" name="vehicle_plate" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="emergency_contact" class="form-label">Acil Durum İletişim</label>
+                <input type="text" id="emergency_contact" name="emergency_contact" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="emergency_phone" class="form-label">Acil Durum Telefon</label>
+                <input type="tel" id="emergency_phone" name="emergency_phone" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="move_in_date" class="form-label">Taşınma Tarihi</label>
+                <input type="date" id="move_in_date" name="move_in_date" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-check">
+                    <input type="checkbox" name="is_active" class="form-check-input" checked>
+                    <span>Aktif</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">
+                <span>💾</span>
+                <span>Kaydet</span>
+            </button>
+            <a href="{{ url_for('residents.list_residents') }}" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

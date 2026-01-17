@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Daire Aidat Geçmişi - Site Yönetimi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">🏠 Daire Aidat Geçmişi</h1>
+    <a href="{{ url_for('dues.list_dues') }}" class="btn btn-secondary">← Geri Dön</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h3 class="card-title">Daire Bilgileri</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+                <strong>Daire:</strong> {{ apartment.block or '' }}-{{ apartment.floor or '' }}/{{ apartment.number }}
+            </div>
+            <div>
+                <strong>Tip:</strong> {{ apartment.type or '-' }}
+            </div>
+            <div>
+                <strong>Metrekare:</strong> {{ apartment.area_sqm or '-' }} m²
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="stats-grid mb-4">
+    <div class="stat-card {% if balance.balance >= 0 %}success{% else %}danger{% endif %}">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ "%.2f"|format(balance.balance|abs) }} ₺</div>
+                <div class="stat-card-label">{% if balance.balance >= 0 %}Fazla Ödeme{% else %}Toplam Borç{% endif %}
+                </div>
+            </div>
+            <div class="stat-card-icon">💰</div>
+        </div>
+    </div>
+
+    <div class="stat-card info">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ "%.2f"|format(balance.total_debt) }} ₺</div>
+                <div class="stat-card-label">Toplam Aidat</div>
+            </div>
+            <div class="stat-card-icon">📊</div>
+        </div>
+    </div>
+
+    <div class="stat-card success">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ "%.2f"|format(balance.total_paid) }} ₺</div>
+                <div class="stat-card-label">Toplam Ödenen</div>
+            </div>
+            <div class="stat-card-icon">✅</div>
+        </div>
+    </div>
+
+    <div class="stat-card {% if balance.unpaid_count > 0 %}danger{% else %}success{% endif %}">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ balance.unpaid_count }}</div>
+                <div class="stat-card-label">Ödenmemiş Aidat</div>
+            </div>
+            <div class="stat-card-icon">⚠️</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Aidat Geçmişi</h3>
+    </div>
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Dönem</th>
+                    <th>Tutar</th>
+                    <th>Gecikme Cezası</th>
+                    <th>Toplam</th>
+                    <th>Ödenen</th>
+                    <th>Kalan</th>
+                    <th>Son Ödeme</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dues in dues_list %}
+                <tr>
+                    <td><strong>{{ dues.month }}/{{ dues.year }}</strong></td>
+                    <td>{{ "%.2f"|format(dues.amount) }} ₺</td>
+                    <td>{{ "%.2f"|format(dues.late_fee) }} ₺</td>
+                    <td>{{ "%.2f"|format(dues.amount + dues.late_fee) }} ₺</td>
+                    <td>{{ "%.2f"|format(dues.paid_amount) }} ₺</td>
+                    <td>{{ "%.2f"|format(dues.amount + dues.late_fee - dues.paid_amount) }} ₺</td>
+                    <td>{{ dues.due_date }}</td>
+                    <td>
+                        <span
+                            class="badge badge-{% if dues.status == 'paid' %}success{% elif dues.status == 'partial' %}warning{% else %}danger{% endif %}">
+                            {% if dues.status == 'paid' %}Ödendi{% elif dues.status == 'partial' %}Kısmi{% else
+                            %}Ödenmedi{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted">Aidat kaydı bulunmamaktadır.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

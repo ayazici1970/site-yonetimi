@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Borçlu Listesi - Site Yönetimi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">⚠️ Borçlu Daireler</h1>
+    <a href="{{ url_for('dues.list_dues') }}" class="btn btn-secondary">← Geri Dön</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Toplam {{ debtors|length }} Borçlu Daire</h3>
+    </div>
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Daire</th>
+                    <th>Sakin</th>
+                    <th>Telefon</th>
+                    <th>Borç Tutarı</th>
+                    <th>Ödenmemiş Aidat</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for debtor in debtors %}
+                <tr>
+                    <td><strong>{{ debtor.apartment.block or '' }}-{{ debtor.apartment.floor or '' }}/{{
+                            debtor.apartment.number }}</strong></td>
+                    <td>{{ debtor.resident.full_name if debtor.resident else '-' }}</td>
+                    <td>{{ debtor.resident.phone if debtor.resident else '-' }}</td>
+                    <td><span class="text-danger" style="font-weight: 600; font-size: 1.1rem;">{{
+                            "%.2f"|format(debtor.debt_amount) }} ₺</span></td>
+                    <td><span class="badge badge-danger">{{ debtor.unpaid_count }} ay</span></td>
+                    <td>
+                        <a href="{{ url_for('dues.apartment_dues', apartment_id=debtor.apartment.id) }}"
+                            class="btn btn-sm btn-primary">
+                            Detay
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-success">
+                        <strong>🎉 Harika! Borçlu daire bulunmamaktadır.</strong>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

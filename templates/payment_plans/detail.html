@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Plan Detayları - Site Yönetimi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📅 {{ details.plan.year }} Yılı Ödeme Planı</h1>
+    <a href="{{ url_for('payment_plans.list_plans') }}" class="btn btn-secondary">← Geri Dön</a>
+</div>
+
+<!-- Plan Bilgileri -->
+<div class="card" style="margin-bottom: 2rem;">
+    <h3 style="margin-bottom: 1.5rem;">📋 Plan Bilgileri</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+        <div>
+            <div class="info-label">Yıl</div>
+            <div class="info-value">{{ details.plan.year }}</div>
+        </div>
+        <div>
+            <div class="info-label">Temel Aidat Tutarı</div>
+            <div class="info-value">{{ "%.2f"|format(details.plan.base_amount) }} ₺</div>
+        </div>
+        <div>
+            <div class="info-label">Oluşturma Tarihi</div>
+            <div class="info-value">{{ details.plan.created_at[:10] }}</div>
+        </div>
+        <div>
+            <div class="info-label">Durum</div>
+            <div class="info-value">
+                <span class="badge badge-{% if details.plan.status == 'active' %}success{% else %}secondary{% endif %}">
+                    {{ details.plan.status }}
+                </span>
+            </div>
+        </div>
+    </div>
+    {% if details.plan.notes %}
+    <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border);">
+        <div class="info-label">Notlar</div>
+        <p style="margin: 0.5rem 0 0 0;">{{ details.plan.notes }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- İstatistikler -->
+<div class="card" style="margin-bottom: 2rem;">
+    <h3 style="margin-bottom: 1.5rem;">📊 Genel İstatistikler</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div class="stat-box">
+            <div class="stat-label">Toplam Aidat</div>
+            <div class="stat-value">{{ details.stats.total_dues }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Ödenen</div>
+            <div class="stat-value" style="color: #28a745;">{{ details.stats.paid_count }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Ödenmemiş</div>
+            <div class="stat-value" style="color: #dc3545;">{{ details.stats.unpaid_count }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Kısmi Ödeme</div>
+            <div class="stat-value" style="color: #ffc107;">{{ details.stats.partial_count }}</div>
+        </div>
+    </div>
+
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+        <div class="stat-box">
+            <div class="stat-label">Toplam Tutar</div>
+            <div class="stat-value">{{ "%.2f"|format(details.stats.total_amount) }} ₺</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Toplam Ödenen</div>
+            <div class="stat-value" style="color: #28a745;">{{ "%.2f"|format(details.stats.total_paid) }} ₺</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Toplam Gecikme Bedeli</div>
+            <div class="stat-value" style="color: #dc3545;">{{ "%.2f"|format(details.stats.total_late_fees) }} ₺</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Tahsilat Oranı</div>
+            <div class="stat-value">
+                {% if details.stats.total_amount > 0 %}
+                {{ "%.1f"|format((details.stats.total_paid / details.stats.total_amount) * 100) }}%
+                {% else %}
+                0%
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Aylık Dağılım -->
+<div class="card">
+    <h3 style="margin-bottom: 1.5rem;">📅 Aylık Dağılım</h3>
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Ay</th>
+                    <th>Daire Sayısı</th>
+                    <th>Toplam Tutar</th>
+                    <th>Ödenen Tutar</th>
+                    <th>Ödeme Oranı</th>
+                    <th>Ödenen/Toplam</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for month_data in details.monthly_breakdown %}
+                <tr>
+                    <td><strong>{{ month_names[month_data.month] }}</strong></td>
+                    <td>{{ month_data.apartment_count }}</td>
+                    <td>{{ "%.2f"|format(month_data.month_total) }} ₺</td>
+                    <td>{{ "%.2f"|format(month_data.month_paid) }} ₺</td>
+                    <td>
+                        {% if month_data.month_total > 0 %}
+                        {{ "%.1f"|format((month_data.month_paid / month_data.month_total) * 100) }}%
+                        {% else %}
+                        0%
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span
+                            class="badge badge-{% if month_data.paid_count == month_data.apartment_count %}success{% elif month_data.paid_count > 0 %}warning{% else %}danger{% endif %}">
+                            {{ month_data.paid_count }}/{{ month_data.apartment_count }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .info-label {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .stat-box {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+</style>
+{% endblock %}

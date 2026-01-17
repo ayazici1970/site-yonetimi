@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Giderler - Site Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">💸 Giderler</h1>
+    <a href="{{ url_for('finance.add_expense') }}" class="btn btn-danger">+ Yeni Gider</a>
+</div>
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr><th>Tarih</th><th>Kategori</th><th>Alt Kategori</th><th>Açıklama</th><th>Fatura No</th><th>Tutar</th><th>Kaydeden</th><th>İşlem</th></tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                <tr>
+                    <td>{{ expense.expense_date }}</td>
+                    <td><span class="badge badge-danger">{{ expense.category }}</span></td>
+                    <td>{{ expense.subcategory or '-' }}</td>
+                    <td>{{ expense.description or '-' }}</td>
+                    <td>{{ expense.invoice_no or '-' }}</td>
+                    <td><strong style="color: var(--danger);">{{ "%.2f"|format(expense.amount) }} ₺</strong></td>
+                    <td>{{ expense.created_by_name or '-' }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('finance.delete_expense', expense_id=expense.id) }}" style="display: inline;" onsubmit="return confirmDelete();">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center text-muted">Henüz gider kaydı bulunmamaktadır.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Finans - Site Yönetimi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">💳 Finans Yönetimi</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('finance.add_income') }}" class="btn btn-success">+ Gelir Ekle</a>
+        <a href="{{ url_for('finance.add_expense') }}" class="btn btn-danger">+ Gider Ekle</a>
+    </div>
+</div>
+
+<div class="stats-grid mb-4">
+    <div class="stat-card success">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ "%.2f"|format(total_income) }} ₺</div>
+                <div class="stat-card-label">Bu Ay Gelir</div>
+            </div>
+            <div class="stat-card-icon">💰</div>
+        </div>
+    </div>
+
+    <div class="stat-card danger">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ "%.2f"|format(total_expense) }} ₺</div>
+                <div class="stat-card-label">Bu Ay Gider</div>
+            </div>
+            <div class="stat-card-icon">💸</div>
+        </div>
+    </div>
+
+    <div class="stat-card {% if balance >= 0 %}success{% else %}danger{% endif %}">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ "%.2f"|format(balance) }} ₺</div>
+                <div class="stat-card-label">Net Durum</div>
+            </div>
+            <div class="stat-card-icon">📊</div>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">💰 Son Gelirler</h3>
+            <a href="{{ url_for('finance.list_income') }}" class="btn btn-sm btn-secondary">Tümü</a>
+        </div>
+        <div class="card-body">
+            {% if recent_incomes %}
+            {% for income in recent_incomes %}
+            <div
+                style="padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md); margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-weight: 600;">{{ income.category }}</div>
+                    <div style="font-size: 0.875rem; color: var(--text-muted);">{{ income.income_date }}</div>
+                    {% if income.description %}
+                    <div style="font-size: 0.8125rem; color: var(--text-muted);">{{ income.description[:50] }}</div>
+                    {% endif %}
+                </div>
+                <div style="font-size: 1.125rem; font-weight: 700; color: var(--success);">
+                    +{{ "%.2f"|format(income.amount) }} ₺
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="text-muted">Henüz gelir kaydı bulunmamaktadır.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">💸 Son Giderler</h3>
+            <a href="{{ url_for('finance.list_expenses') }}" class="btn btn-sm btn-secondary">Tümü</a>
+        </div>
+        <div class="card-body">
+            {% if recent_expenses %}
+            {% for expense in recent_expenses %}
+            <div
+                style="padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md); margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-weight: 600;">{{ expense.category }}</div>
+                    <div style="font-size: 0.875rem; color: var(--text-muted);">{{ expense.expense_date }}</div>
+                    {% if expense.description %}
+                    <div style="font-size: 0.8125rem; color: var(--text-muted);">{{ expense.description[:50] }}</div>
+                    {% endif %}
+                </div>
+                <div style="font-size: 1.125rem; font-weight: 700; color: var(--danger);">
+                    -{{ "%.2f"|format(expense.amount) }} ₺
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="text-muted">Henüz gider kaydı bulunmamaktadır.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Gelir-Gider Raporu - Site Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📊 Gelir-Gider Raporu</h1>
+    <a href="{{ url_for('reports.reports_home') }}" class="btn btn-secondary">← Geri</a>
+</div>
+
+<div class="card">
+    <h3>Rapor Dönemi</h3>
+    <p><strong>{{ report.start_date }}</strong> - <strong>{{ report.end_date }}</strong></p>
+</div>
+
+<!-- Özet Kartlar -->
+<div
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <h4 style="margin: 0 0 0.5rem 0; opacity: 0.9;">💰 Toplam Gelir</h4>
+        <p style="font-size: 2rem; font-weight: bold; margin: 0;">{{ "{:,.2f}".format(report.total_income) }} ₺</p>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+        <h4 style="margin: 0 0 0.5rem 0; opacity: 0.9;">💸 Toplam Gider</h4>
+        <p style="font-size: 2rem; font-weight: bold; margin: 0;">{{ "{:,.2f}".format(report.total_expense) }} ₺</p>
+    </div>
+
+    <div class="card"
+        style="background: {% if report.balance >= 0 %}linear-gradient(135deg, #4facfe 0%, #00f2fe 100%){% else %}linear-gradient(135deg, #fa709a 0%, #fee140 100%){% endif %}; color: white;">
+        <h4 style="margin: 0 0 0.5rem 0; opacity: 0.9;">📈 Net Durum</h4>
+        <p style="font-size: 2rem; font-weight: bold; margin: 0;">
+            {{ "{:,.2f}".format(report.balance) }} ₺
+            {% if report.balance >= 0 %}✅{% else %}⚠️{% endif %}
+        </p>
+    </div>
+</div>
+
+<!-- Gelirler -->
+<div class="card">
+    <h3>💰 Gelirler</h3>
+    {% if report.incomes %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Kategori</th>
+                <th style="text-align: right;">Tutar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for income in report.incomes %}
+            <tr>
+                <td>{{ income.category }}</td>
+                <td style="text-align: right; font-weight: 600; color: var(--success);">
+                    {{ "{:,.2f}".format(income.total) }} ₺
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr style="background: var(--bg-tertiary); font-weight: bold;">
+                <td>TOPLAM</td>
+                <td style="text-align: right; color: var(--success);">
+                    {{ "{:,.2f}".format(report.total_income) }} ₺
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    {% else %}
+    <p class="text-muted">Bu dönemde gelir kaydı bulunmamaktadır.</p>
+    {% endif %}
+</div>
+
+<!-- Giderler -->
+<div class="card">
+    <h3>💸 Giderler</h3>
+    {% if report.expenses %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Kategori</th>
+                <th style="text-align: right;">Tutar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for expense in report.expenses %}
+            <tr>
+                <td>{{ expense.category }}</td>
+                <td style="text-align: right; font-weight: 600; color: var(--danger);">
+                    {{ "{:,.2f}".format(expense.total) }} ₺
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr style="background: var(--bg-tertiary); font-weight: bold;">
+                <td>TOPLAM</td>
+                <td style="text-align: right; color: var(--danger);">
+                    {{ "{:,.2f}".format(report.total_expense) }} ₺
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+    {% else %}
+    <p class="text-muted">Bu dönemde gider kaydı bulunmamaktadır.</p>
+    {% endif %}
+</div>
+
+<!-- PDF İndirme -->
+<div class="card">
+    <form method="POST" action="{{ url_for('reports.income_expense_report') }}">
+        <input type="hidden" name="start_date" value="{{ report.start_date }}">
+        <input type="hidden" name="end_date" value="{{ report.end_date }}">
+        <input type="hidden" name="action" value="pdf">
+        <button type="submit" class="btn btn-primary">📄 PDF İndir</button>
+    </form>
+</div>
+{% endblock %}

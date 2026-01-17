@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Site Yönetimi Sistemi{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    {% if current_user %}
+    <div class="app-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">🏢</div>
+                <div class="sidebar-logo-text">
+                    <h2>Site Yönetimi</h2>
+                </div>
+            </div>
+
+            <nav>
+                <ul class="sidebar-nav">
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('dashboard') }}"
+                            class="sidebar-nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                            <span class="sidebar-nav-icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('apartments.list_apartments') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'apartments' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">🏠</span>
+                            <span>Daireler</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('residents.list_residents') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'residents' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">👥</span>
+                            <span>Site Sakinleri</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('payment_plans.list_plans') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'payment_plans' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">📅</span>
+                            <span>Ödeme Planları</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('dues.list_dues') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'dues' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">💰</span>
+                            <span>Aidat Yönetimi</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('finance.finance_dashboard') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'finance' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">💳</span>
+                            <span>Gelir-Gider</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('announcements.list_announcements') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'announcements' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">📢</span>
+                            <span>Duyurular</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('requests.list_requests') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'requests' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">📝</span>
+                            <span>Talepler</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('reports.reports_home') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'reports' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">📈</span>
+                            <span>Raporlar</span>
+                        </a>
+                    </li>
+                    {% if current_user.role == 'admin' %}
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('users.list_users') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'users' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">👥</span>
+                            <span>Kullanıcılar</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="sidebar-nav-item" style="margin-top: auto; padding-top: 2rem;">
+                        <a href="{{ url_for('auth.logout') }}" class="sidebar-nav-link">
+                            <span class="sidebar-nav-icon">🚪</span>
+                            <span>Çıkış Yap</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div
+                style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--text-muted);">
+                <p>👤 {{ current_user.full_name }}</p>
+                <p style="font-size: 0.75rem;">{{ current_user.role|upper }}</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+    {% block login_content %}{% endblock %}
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

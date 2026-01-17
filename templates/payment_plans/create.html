@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Yeni Ödeme Planı - Site Yönetimi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📅 Yıllık Ödeme Planı Oluştur</h1>
+    <a href="{{ url_for('payment_plans.list_plans') }}" class="btn btn-secondary">← Geri Dön</a>
+</div>
+
+<div class="card">
+    <div
+        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; color: white;">
+        <h3 style="margin-bottom: 0.5rem;">ℹ️ Ödeme Planı Hakkında</h3>
+        <p style="margin: 0; opacity: 0.95;">
+            Yıllık ödeme planı oluşturduğunuzda, seçtiğiniz yıl için Ocak-Aralık aylarında
+            <strong>tüm daireler</strong> için otomatik olarak aidat kayıtları oluşturulur.
+            Her dairenin aidatı, belirlediğiniz temel tutar ile daire katsayısı çarpılarak hesaplanır.
+        </p>
+        <p style="margin-top: 0.5rem; margin-bottom: 0; opacity: 0.95;">
+            <strong>Son ödeme tarihi:</strong> Her ayın 25'i |
+            <strong>Gecikme cezası:</strong> 25'ten sonraki ödemelerde uygulanır
+        </p>
+    </div>
+
+    <form method="POST">
+        <div style="max-width: 600px;">
+            <div class="form-group">
+                <label for="year" class="form-label">Yıl *</label>
+                <input type="number" id="year" name="year" class="form-control" value="2026" min="2020" max="2050"
+                    required>
+                <small class="text-muted">Ödeme planının geçerli olacağı yıl</small>
+            </div>
+
+            <div class="form-group">
+                <label for="base_amount" class="form-label">Temel Aylık Aidat Tutarı (TL) *</label>
+                <input type="number" step="0.01" id="base_amount" name="base_amount" class="form-control"
+                    placeholder="500.00" min="0" required>
+                <small class="text-muted">
+                    Bu tutar, her dairenin katsayısı ile çarpılarak aylık aidat hesaplanır.
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="notes" class="form-label">Notlar (Opsiyonel)</label>
+                <textarea id="notes" name="notes" class="form-control" rows="3"
+                    placeholder="Plan hakkında notlar..."></textarea>
+            </div>
+
+            <div class="card"
+                style="background: #f8f9fa; border: 2px solid #e9ecef; padding: 1.5rem; margin-bottom: 1.5rem;">
+                <h4 style="margin-bottom: 1rem; color: #495057;">📊 Önizleme</h4>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                    <div>
+                        <div class="stat-label">Toplam Daire</div>
+                        <div class="stat-value" style="color: #667eea;">{{ apartment_count }}</div>
+                    </div>
+                    <div>
+                        <div class="stat-label">Oluşturulacak Aidat</div>
+                        <div class="stat-value" style="color: #764ba2;">{{ apartment_count * 12 }}</div>
+                    </div>
+                </div>
+                <p style="margin-top: 1rem; margin-bottom: 0; font-size: 0.875rem; color: #6c757d;">
+                    <strong>{{ apartment_count }}</strong> daire × <strong>12</strong> ay =
+                    <strong>{{ apartment_count * 12 }}</strong> aidat kaydı oluşturulacak
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">
+                <span>💾</span>
+                <span>Planı Oluştur ve Aidatları Kaydet</span>
+            </button>
+            <a href="{{ url_for('payment_plans.list_plans') }}" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .stat-box {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+</style>
+{% endblock %}

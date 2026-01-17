@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Daireler - Site Yönetimi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">🏠 Daireler</h1>
+    <a href="{{ url_for('apartments.add_apartment') }}" class="btn btn-primary">
+        <span>➕</span>
+        <span>Yeni Daire Ekle</span>
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Blok</th>
+                    <th>Kat</th>
+                    <th>Daire No</th>
+                    <th>Tip</th>
+                    <th>m²</th>
+                    <th>Sakin</th>
+                    <th>Aidat Katsayısı</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for apartment in apartments %}
+                <tr>
+                    <td>{{ apartment.block or '-' }}</td>
+                    <td>{{ apartment.floor or '-' }}</td>
+                    <td><strong>{{ apartment.number }}</strong></td>
+                    <td>{{ apartment.type or '-' }}</td>
+                    <td>{{ apartment.area_sqm or '-' }}</td>
+                    <td>{{ apartment.resident_name or '-' }}</td>
+                    <td>{{ apartment.dues_coefficient }}</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('apartments.edit_apartment', apartment_id=apartment.id) }}" class="btn btn-sm btn-secondary">Düzenle</a>
+                            <form method="POST" action="{{ url_for('apartments.delete_apartment', apartment_id=apartment.id) }}" style="display: inline;" onsubmit="return confirmDelete();">
+                                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted">Henüz daire kaydı bulunmamaktadır.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

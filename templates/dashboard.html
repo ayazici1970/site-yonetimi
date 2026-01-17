@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Site Yönetimi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📊 Dashboard</h1>
+    <div class="d-flex gap-2">
+        <span class="text-muted">Hoş geldiniz, {{ current_user.full_name }}!</span>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ total_apartments }}</div>
+                <div class="stat-card-label">Toplam Daire</div>
+            </div>
+            <div class="stat-card-icon">🏠</div>
+        </div>
+    </div>
+
+    <div class="stat-card success">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ total_residents }}</div>
+                <div class="stat-card-label">Aktif Sakin</div>
+            </div>
+            <div class="stat-card-icon">👥</div>
+        </div>
+    </div>
+
+    <div class="stat-card {% if cumulative_balance >= 0 %}success{% else %}danger{% endif %}">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ "%.2f"|format(cumulative_balance) }} ₺</div>
+                <div class="stat-card-label">Toplam Net Durum</div>
+            </div>
+            <div class="stat-card-icon">💰</div>
+        </div>
+    </div>
+
+    <div class="stat-card {% if debtor_count > 0 %}danger{% else %}success{% endif %}">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ debtor_count }}</div>
+                <div class="stat-card-label">Borçlu Daire</div>
+            </div>
+            <div class="stat-card-icon">⚠️</div>
+        </div>
+    </div>
+</div>
+
+<!-- Financial Summary - Bu Ay Finansal Durum -->
+<div class="card"
+    style="margin-bottom: 2rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div style="padding: 1.5rem;">
+        <h2 style="margin: 0 0 1.5rem 0; color: white; display: flex; align-items: center; gap: 0.5rem;">
+            <span>💰</span>
+            <span>Bu Ay Finansal Durum</span>
+            <span style="font-size: 0.875rem; opacity: 0.9; font-weight: normal; margin-left: auto;">
+                {% set month_names = {1: 'Ocak', 2: 'Şubat', 3: 'Mart', 4: 'Nisan', 5: 'Mayıs', 6: 'Haziran', 7:
+                'Temmuz', 8: 'Ağustos', 9: 'Eylül', 10: 'Ekim', 11: 'Kasım', 12: 'Aralık'} %}
+                {{ month_names[current_month] }} {{ current_year }}
+            </span>
+        </h2>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+            <!-- Gelir -->
+            <div
+                style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2);">
+                <div style="font-size: 0.875rem; opacity: 0.9; margin-bottom: 0.5rem;">📈 Toplam Gelir</div>
+                <div style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">
+                    {{ "%.2f"|format(monthly_income) }} ₺
+                </div>
+                <div style="font-size: 0.75rem; opacity: 0.8;">
+                    Aidat ödemeleri ve diğer gelirler
+                </div>
+            </div>
+
+            <!-- Gider -->
+            <div
+                style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2);">
+                <div style="font-size: 0.875rem; opacity: 0.9; margin-bottom: 0.5rem;">📉 Toplam Gider</div>
+                <div style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">
+                    {{ "%.2f"|format(monthly_expense) }} ₺
+                </div>
+                <div style="font-size: 0.75rem; opacity: 0.8;">
+                    Faturalar ve operasyonel giderler
+                </div>
+            </div>
+
+            <!-- Net Durum -->
+            <div
+                style="background: {% if monthly_balance >= 0 %}rgba(40, 167, 69, 0.3){% else %}rgba(220, 53, 69, 0.3){% endif %}; backdrop-filter: blur(10px); padding: 1.5rem; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.4);">
+                <div style="font-size: 0.875rem; opacity: 0.9; margin-bottom: 0.5rem;">
+                    {% if monthly_balance >= 0 %}✅{% else %}⚠️{% endif %} Net Durum
+                </div>
+                <div style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">
+                    {{ "%.2f"|format(monthly_balance) }} ₺
+                </div>
+                <div style="font-size: 0.75rem; opacity: 0.8;">
+                    {% if monthly_balance >= 0 %}
+                    Pozitif bakiye - İyi durum
+                    {% else %}
+                    Negatif bakiye - Dikkat gerekli
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Oran Göstergesi -->
+        {% if monthly_income > 0 %}
+        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.875rem; opacity: 0.9;">Gider/Gelir Oranı</span>
+                <span style="font-size: 0.875rem; font-weight: 600;">
+                    {{ "%.1f"|format((monthly_expense / monthly_income) * 100) }}%
+                </span>
+            </div>
+            <div style="background: rgba(255, 255, 255, 0.2); height: 8px; border-radius: 4px; overflow: hidden;">
+                {% set expense_ratio = (monthly_expense / monthly_income) * 100 %}
+                <div style="background: {% if (monthly_expense / monthly_income) > 0.8 %}#dc3545{% elif (monthly_expense / monthly_income) > 0.6 %}#ffc107{% else %}#28a745{% endif %}; height: 100%; width: {% if expense_ratio > 100 %}100{% else %}{{ "
+                    %.1f"|format(expense_ratio) }}{% endif %}%; transition: width 0.3s ease;">
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Toplam Finansal Durum (Kümülatif) -->
+<div class="card"
+    style="margin-bottom: 2rem; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white;">
+    <div style="padding: 1.5rem;">
+        <h2 style="margin: 0 0 1.5rem 0; color: white; display: flex; align-items: center; gap: 0.5rem;">
+            <span>💎</span>
+            <span>Toplam Finansal Durum (Kümülatif)</span>
+            <span style="font-size: 0.875rem; opacity: 0.9; font-weight: normal; margin-left: auto;">
+                Tüm Zamanlar
+            </span>
+        </h2>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+            <!-- Toplam Gelir -->
+            <div
+                style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2);">
+                <div style="font-size: 0.875rem; opacity: 0.9; margin-bottom: 0.5rem;">📈 Toplam Gelir</div>
+                <div style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">
+                    {{ "%.2f"|format(cumulative_income) }} ₺
+                </div>
+                <div style="font-size: 0.75rem; opacity: 0.8;">
+                    Ödenen aidatlar + diğer gelirler
+                </div>
+            </div>
+
+            <!-- Toplam Gider -->
+            <div
+                style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2);">
+                <div style="font-size: 0.875rem; opacity: 0.9; margin-bottom: 0.5rem;">📉 Toplam Gider</div>
+                <div style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">
+                    {{ "%.2f"|format(cumulative_expense) }} ₺
+                </div>
+                <div style="font-size: 0.75rem; opacity: 0.8;">
+                    Tüm operasyonel giderler
+                </div>
+            </div>
+
+            <!-- Net Bakiye -->
+            <div
+                style="background: {% if cumulative_balance >= 0 %}rgba(40, 167, 69, 0.3){% else %}rgba(220, 53, 69, 0.3){% endif %}; backdrop-filter: blur(10px); padding: 1.5rem; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.4);">
+                <div style="font-size: 0.875rem; opacity: 0.9; margin-bottom: 0.5rem;">
+                    {% if cumulative_balance >= 0 %}✅{% else %}⚠️{% endif %} Net Bakiye
+                </div>
+                <div style="font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;">
+                    {{ "%.2f"|format(cumulative_balance) }} ₺
+                </div>
+                <div style="font-size: 0.75rem; opacity: 0.8;">
+                    {% if cumulative_balance >= 0 %}
+                    Site'nin toplam mali durumu pozitif
+                    {% else %}
+                    Toplam gider geliri aşıyor
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Diğer İstatistikler -->
+<div
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📝 Açık Talepler</h3>
+        </div>
+        <div class="card-body">
+            <div style="font-size: 2rem; font-weight: 700; color: var(--warning);">
+                {{ open_requests }}
+            </div>
+            <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem; color: var(--text-muted);">
+                Bekleyen talep ve şikayetler
+            </p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">💸 Ödenmemiş Aidat</h3>
+        </div>
+        <div class="card-body">
+            <div style="font-size: 2rem; font-weight: 700; color: var(--danger);">
+                {{ unpaid_dues }}
+            </div>
+            <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem; color: var(--text-muted);">
+                Toplam ödenmemiş aidat sayısı
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Announcements & Requests -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+    <!-- Recent Announcements -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📢 Son Duyurular</h3>
+            <a href="{{ url_for('announcements.list_announcements') }}" class="btn btn-sm btn-secondary">Tümünü Gör</a>
+        </div>
+        <div class="card-body">
+            {% if recent_announcements %}
+            {% for announcement in recent_announcements %}
+            <div
+                style="padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md); margin-bottom: 0.75rem;">
+                <h4 style="font-size: 1rem; margin-bottom: 0.5rem;">{{ announcement.title }}</h4>
+                <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0;">
+                    {{ announcement.content[:100] }}{% if announcement.content|length > 100 %}...{% endif %}
+                </p>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+                    {{ announcement.created_at }}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="text-muted">Henüz duyuru bulunmamaktadır.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Requests -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">📝 Son Talepler</h3>
+            <a href="{{ url_for('requests.list_requests') }}" class="btn btn-sm btn-secondary">Tümünü Gör</a>
+        </div>
+        <div class="card-body">
+            {% if recent_requests %}
+            {% for req in recent_requests %}
+            <div
+                style="padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md); margin-bottom: 0.75rem;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                    <h4 style="font-size: 1rem; margin: 0;">{{ req.category }}</h4>
+                    <span
+                        class="badge badge-{% if req.status == 'open' %}danger{% elif req.status == 'in_progress' %}warning{% else %}success{% endif %}">
+                        {{ req.status }}
+                    </span>
+                </div>
+                <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0;">
+                    {{ req.description[:80] }}{% if req.description|length > 80 %}...{% endif %}
+                </p>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+                    {% if req.resident_name %}{{ req.resident_name }} - {% endif %}{{ req.created_at }}
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="text-muted">Henüz talep bulunmamaktadır.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h3 class="card-title">⚡ Hızlı İşlemler</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <a href="{{ url_for('residents.add_resident') }}" class="btn btn-primary">
+                <span>👤</span>
+                <span>Yeni Sakin Ekle</span>
+            </a>
+            <a href="{{ url_for('apartments.add_apartment') }}" class="btn btn-primary">
+                <span>🏠</span>
+                <span>Yeni Daire Ekle</span>
+            </a>
+            <a href="{{ url_for('dues.generate_dues') }}" class="btn btn-success">
+                <span>💰</span>
+                <span>Aidat Oluştur</span>
+            </a>
+            <a href="{{ url_for('finance.add_income') }}" class="btn btn-success">
+                <span>💳</span>
+                <span>Gelir Ekle</span>
+            </a>
+            <a href="{{ url_for('finance.add_expense') }}" class="btn btn-danger">
+                <span>💸</span>
+                <span>Gider Ekle</span>
+            </a>
+            <a href="{{ url_for('announcements.add_announcement') }}" class="btn btn-secondary">
+                <span>📢</span>
+                <span>Duyuru Yayınla</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

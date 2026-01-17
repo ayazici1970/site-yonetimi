@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Gelir-Gider Raporu - Site Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">💳 Gelir-Gider Raporu</h1>
+    <a href="{{ url_for('reports.reports_home') }}" class="btn btn-secondary">← Geri</a>
+</div>
+<div class="card">
+    <form method="POST">
+        <div style="max-width: 600px;">
+            <div class="form-group">
+                <label for="start_date" class="form-label">Başlangıç Tarihi *</label>
+                <input type="date" id="start_date" name="start_date" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="end_date" class="form-label">Bitiş Tarihi *</label>
+                <input type="date" id="end_date" name="end_date" class="form-control" required>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" name="action" value="view" class="btn btn-primary">Görüntüle</button>
+            <button type="submit" name="action" value="pdf" class="btn btn-success">PDF İndir</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

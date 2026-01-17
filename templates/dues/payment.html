@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Aidat Ödemesi - Site Yönetimi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">💰 Aidat Ödemesi Kaydet</h1>
+    <a href="{{ url_for('dues.list_dues') }}" class="btn btn-secondary">← Geri Dön</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h3 class="card-title">Aidat Bilgileri</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+                <strong>Daire:</strong> {{ dues.block or '' }}-{{ dues.floor or '' }}/{{ dues.number }}
+            </div>
+            <div>
+                <strong>Sakin:</strong> {{ dues.full_name or '-' }}
+            </div>
+            <div>
+                <strong>Dönem:</strong> {{ dues.month }}/{{ dues.year }}
+            </div>
+            <div>
+                <strong>Aidat Tutarı:</strong> {{ "%.2f"|format(dues.amount) }} ₺
+            </div>
+            <div>
+                <strong>Gecikme Cezası:</strong> {{ "%.2f"|format(dues.late_fee) }} ₺
+            </div>
+            <div>
+                <strong>Toplam Borç:</strong> {{ "%.2f"|format(dues.amount + dues.late_fee) }} ₺
+            </div>
+            <div>
+                <strong>Ödenen:</strong> {{ "%.2f"|format(dues.paid_amount) }} ₺
+            </div>
+            <div>
+                <strong>Kalan:</strong> <span class="text-danger">{{ "%.2f"|format(dues.amount + dues.late_fee -
+                    dues.paid_amount) }} ₺</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Ödeme Kaydet</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div style="max-width: 600px;">
+                <div class="form-group">
+                    <label for="paid_amount" class="form-label">Ödenen Tutar (TL) *</label>
+                    <input type="number" step="0.01" id="paid_amount" name="paid_amount" class="form-control"
+                        value="{{ " %.2f"|format(dues.amount + dues.late_fee - dues.paid_amount) }}" required>
+                    <small class="text-muted">Kalan borç tutarı otomatik olarak doldurulmuştur.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="payment_date" class="form-label">Ödeme Tarihi *</label>
+                    <input type="date" id="payment_date" name="payment_date" class="form-control" value="{{ today }}"
+                        required>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-success">
+                    <span>💰</span>
+                    <span>Ödemeyi Kaydet</span>
+                </button>
+                <a href="{{ url_for('dues.list_dues') }}" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

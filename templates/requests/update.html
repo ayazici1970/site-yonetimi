@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Talep Güncelle - Site Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">✏️ Talep Güncelle</h1>
+    <a href="{{ url_for('requests.list_requests') }}" class="btn btn-secondary">← Geri</a>
+</div>
+
+<div class="card">
+    <div style="margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border);">
+        <h3>Talep Bilgileri</h3>
+        <div style="margin-top: 1rem;">
+            <p><strong>Sakin:</strong> {{ req.resident_name or 'Genel Talep' }}</p>
+            <p><strong>Kategori:</strong> {{ req.category }}</p>
+            <p><strong>Öncelik:</strong>
+                {% if req.priority == 'urgent' %}🔴 Acil
+                {% elif req.priority == 'high' %}🟠 Yüksek
+                {% elif req.priority == 'normal' %}🟡 Normal
+                {% else %}🟢 Düşük{% endif %}
+            </p>
+            <p><strong>Oluşturulma:</strong> {{ req.created_at }}</p>
+            <p><strong>Açıklama:</strong></p>
+            <div style="background: var(--bg-tertiary); padding: 1rem; border-radius: 4px; margin-top: 0.5rem;">
+                {{ req.description }}
+            </div>
+        </div>
+    </div>
+
+    <form method="POST">
+        <div style="max-width: 600px;">
+            <div class="form-group">
+                <label for="status" class="form-label">Durum *</label>
+                <select id="status" name="status" class="form-control" required>
+                    {% for status in status_options %}
+                    <option value="{{ status }}" {% if req.status==status %}selected{% endif %}>
+                        {% if status == 'open' %}Açık
+                        {% elif status == 'in_progress' %}İşlemde
+                        {% elif status == 'resolved' %}Çözüldü
+                        {% else %}Kapatıldı{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="resolution_notes" class="form-label">Çözüm Notları</label>
+                <textarea id="resolution_notes" name="resolution_notes" class="form-control"
+                    rows="4">{{ req.resolution_notes or '' }}</textarea>
+                <small class="text-muted">Talep çözüldüğünde veya kapatıldığında açıklama ekleyin</small>
+            </div>
+
+            {% if req.resolved_at %}
+            <div class="alert alert-info">
+                <strong>Çözüm Bilgisi:</strong><br>
+                Çözülme Tarihi: {{ req.resolved_at }}<br>
+                {% if req.resolved_by_name %}Çözen: {{ req.resolved_by_name }}{% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-success">Güncelle</button>
+            <a href="{{ url_for('requests.list_requests') }}" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Yeni Talep Ekle - Site Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">➕ Yeni Talep Ekle</h1>
+    <a href="{{ url_for('requests.list_requests') }}" class="btn btn-secondary">← Geri</a>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div style="max-width: 700px;">
+            <div class="form-group">
+                <label for="resident_id" class="form-label">Sakin (İsteğe Bağlı)</label>
+                <select id="resident_id" name="resident_id" class="form-control">
+                    <option value="">Genel Talep</option>
+                    {% for resident in residents %}
+                    <option value="{{ resident.id }}">
+                        {{ resident.full_name }} - {{ resident.block or '' }}-{{ resident.floor or '' }}/{{
+                        resident.number }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <small class="text-muted">Belirli bir sakine ait değilse boş bırakın</small>
+            </div>
+
+            <div class="form-group">
+                <label for="category" class="form-label">Kategori *</label>
+                <select id="category" name="category" class="form-control" required>
+                    <option value="">Kategori Seçin</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description" class="form-label">Açıklama *</label>
+                <textarea id="description" name="description" class="form-control" rows="5" required></textarea>
+                <small class="text-muted">Talep veya şikayetin detaylı açıklaması</small>
+            </div>
+
+            <div class="form-group">
+                <label for="priority" class="form-label">Öncelik *</label>
+                <select id="priority" name="priority" class="form-control" required>
+                    <option value="low">🟢 Düşük</option>
+                    <option value="normal" selected>🟡 Normal</option>
+                    <option value="high">🟠 Yüksek</option>
+                    <option value="urgent">🔴 Acil</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-success">Talep Oluştur</button>
+            <a href="{{ url_for('requests.list_requests') }}" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Duyurular - Site Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📢 Duyurular</h1>
+    <a href="{{ url_for('announcements.add_announcement') }}" class="btn btn-primary">+ Yeni Duyuru</a>
+</div>
+<div style="display: grid; gap: 1.5rem;">
+    {% for announcement in announcements %}
+    <div class="card">
+        <div class="card-header">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <h3 class="card-title">{{ announcement.title }}</h3>
+                <span class="badge badge-{% if announcement.is_active %}success{% else %}danger{% endif %}">
+                    {% if announcement.is_active %}Aktif{% else %}Pasif{% endif %}
+                </span>
+            </div>
+        </div>
+        <div class="card-body">
+            <p style="white-space: pre-wrap;">{{ announcement.content }}</p>
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--text-muted);">
+                <strong>{{ announcement.created_by_name }}</strong> - {{ announcement.created_at }}
+            </div>
+        </div>
+        <div style="padding: 1rem; border-top: 1px solid var(--border); display: flex; gap: 0.5rem;">
+            <a href="{{ url_for('announcements.edit_announcement', announcement_id=announcement.id) }}" class="btn btn-sm btn-secondary">Düzenle</a>
+            <form method="POST" action="{{ url_for('announcements.delete_announcement', announcement_id=announcement.id) }}" style="display: inline;" onsubmit="return confirmDelete();">
+                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body text-center text-muted">Henüz duyuru bulunmamaktadır.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

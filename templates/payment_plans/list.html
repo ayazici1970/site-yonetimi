@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Ödeme Planları - Site Yönetimi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📅 Ödeme Planları</h1>
+    <a href="{{ url_for('payment_plans.create_plan') }}" class="btn btn-success">+ Yeni Plan Oluştur</a>
+</div>
+
+{% if stats and stats.total_plans > 0 %}
+<div class="card" style="margin-bottom: 2rem;">
+    <h3 style="margin-bottom: 1rem;">📊 Genel İstatistikler</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div class="stat-box">
+            <div class="stat-label">Toplam Plan</div>
+            <div class="stat-value">{{ stats.total_plans }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Aktif Plan</div>
+            <div class="stat-value">{{ stats.active_plans }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">İlk Yıl</div>
+            <div class="stat-value">{{ stats.first_year }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Son Yıl</div>
+            <div class="stat-value">{{ stats.last_year }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3 style="margin-bottom: 1.5rem;">Yıllık Ödeme Planları</h3>
+
+    {% if plans %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Yıl</th>
+                    <th>Temel Tutar</th>
+                    <th>Oluşturan</th>
+                    <th>Oluşturma Tarihi</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in plans %}
+                <tr>
+                    <td><strong>{{ plan.year }}</strong></td>
+                    <td>{{ "%.2f"|format(plan.base_amount) }} ₺</td>
+                    <td>{{ plan.creator_name or '-' }}</td>
+                    <td>{{ plan.created_at[:10] }}</td>
+                    <td>
+                        <span class="badge badge-{% if plan.status == 'active' %}success{% else %}secondary{% endif %}">
+                            {{ plan.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('payment_plans.view_plan', plan_id=plan.id) }}"
+                                class="btn btn-sm btn-primary">
+                                Detaylar
+                            </a>
+                            <form method="POST"
+                                action="{{ url_for('payment_plans.delete_plan_route', plan_id=plan.id) }}"
+                                style="display: inline;"
+                                onsubmit="return confirm('Bu planı ve ilişkili tüm aidat kayıtlarını silmek istediğinizden emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center text-muted" style="padding: 3rem;">
+        <p style="font-size: 1.2rem; margin-bottom: 1rem;">📅 Henüz ödeme planı oluşturulmamış</p>
+        <p>Yıllık ödeme planı oluşturarak tüm yıl için otomatik aidat kayıtları oluşturabilirsiniz.</p>
+        <a href="{{ url_for('payment_plans.create_plan') }}" class="btn btn-success" style="margin-top: 1rem;">
+            İlk Planı Oluştur
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
