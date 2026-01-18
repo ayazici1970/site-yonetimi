@@ -31,6 +31,13 @@
                         </a>
                     </li>
                     <li class="sidebar-nav-item">
+                        <a href="{{ url_for('map.index') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'map' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">🗺️</span>
+                            <span>Harita</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
                         <a href="{{ url_for('apartments.list_apartments') }}"
                             class="sidebar-nav-link {% if request.endpoint and 'apartments' in request.endpoint %}active{% endif %}">
                             <span class="sidebar-nav-icon">🏠</span>

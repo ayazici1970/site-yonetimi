@@ -3,15 +3,19 @@ import os
 class Config:
     """Uygulama konfigürasyon ayarları"""
     
+    # Ortam tespiti
+    ENV = os.environ.get('FLASK_ENV', 'development')
+    DEBUG = ENV == 'development'
+    
     # Temel ayarlar
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production-2024'
     
     # Veritabanı ayarları
     BASE_DIR = os.path.abspath(os.path.dirname(__file__))
     DATABASE_PATH = os.path.join(BASE_DIR, 'site_yonetimi.db')
     
     # Session ayarları
-    SESSION_COOKIE_SECURE = False  # Production'da True yapın
+    SESSION_COOKIE_SECURE = ENV == 'production'  # Production'da HTTPS için True
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
     PERMANENT_SESSION_LIFETIME = 3600  # 1 saat

@@ -1,0 +1,17 @@
+# Site Yönetimi v2.0 - Kurulum Tamamlandı! ��
+
+Version: 2.0
+Git Tag: v2.0
+Commit: 6f6715b
+Tarih: 17.01.2026 18:55
+
+## Özellikler
+✅ Aidat Yönetimi
+✅ Gelir-Gider Takibi
+✅ Yıllık Ödeme Planları
+✅ Kullanıcı Yönetimi
+✅ Talep/Şikayet Sistemi
+✅ PDF Raporlama
+
+Sistem kullanıma hazır!
+

@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}Site Haritası - Site Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">🗺️ Site Haritası</h1>
+</div>
+
+
+
+<!-- Harita Container -->
+<div class="card" style="padding: 0; overflow: hidden;">
+    <div id="map" style="height: 600px; width: 100%;"></div>
+</div>
+
+<!-- İstatistikler -->
+<div
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <h3 style="color: white; margin-bottom: 0.5rem;">📊 Toplam Daire</h3>
+        <p id="stat-total" style="font-size: 2rem; font-weight: bold; color: white; margin: 0;">-</p>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <h3 style="color: white; margin-bottom: 0.5rem;">🏠 Dolu Daire</h3>
+        <p id="stat-occupied" style="font-size: 2rem; font-weight: bold; color: white; margin: 0;">-</p>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);">
+        <h3 style="color: white; margin-bottom: 0.5rem;">⚪ Boş Daire</h3>
+        <p id="stat-empty" style="font-size: 2rem; font-weight: bold; color: white; margin: 0;">-</p>
+    </div>
+</div>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Custom Map JS -->
+<script>
+    // Harita değişkenleri
+    let map;
+    let geojsonLayer;
+    let apartmentMarkers = [];
+    let allApartments = [];
+
+    // Haritayı başlat
+    function initMap() {
+        // Harita oluştur
+        map = L.map('map').setView([40.249, 28.969], 18);
+
+        // OpenStreetMap tile layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // GeoJSON blokları yükle
+        fetch('/static/data/efe_sitesi.geojson')
+            .then(res => res.json())
+            .then(data => {
+                geojsonLayer = L.geoJSON(data, {
+                    style: {
+                        color: '#3388ff',
+                        weight: 3,
+                        fillOpacity: 0.2,
+                        fillColor: '#3388ff'
+                    },
+                    onEachFeature: (feature, layer) => {
+                        const blockName = feature.properties.ad;
+
+                        // Dinamik popup oluştur
+                        const popup = L.popup({
+                            maxWidth: 400,
+                            minWidth: 300
+                        });
+
+                        layer.bindPopup(popup);
+
+                        // Popup açıldığında sakinleri yükle
+                        layer.on('click', async function () {
+                            popup.setContent('<div style="text-align: center; padding: 1rem;"><i>Yükleniyor...</i></div>');
+
+                            try {
+                                // GeoJSON'dan gelen blok ismini veritabanı formatına çevir (örn: "A BLOK" -> "A")
+                                const blockLetter = blockName.split(' ')[0];
+                                const response = await fetch(`/map/api/block-residents/${blockLetter}`);
+                                const apartments = await response.json();
+
+                                // Popup içeriğini oluştur
+                                let content = `
+                                    <div style="min-width: 280px;">
+                                        <h3 style="margin: 0 0 1rem 0; color: #3388ff; border-bottom: 2px solid #3388ff; padding-bottom: 0.5rem;">
+                                            🏢 ${blockName}
+                                        </h3>
+                                        <p style="margin: 0 0 0.75rem 0; color: #666;">
+                                            <strong>Toplam Daire:</strong> ${apartments.length}
+                                        </p>
+                                `;
+
+                                if (apartments.length > 0) {
+                                    content += '<div style="max-height: 300px; overflow-y: auto;">';
+
+                                    apartments.forEach(apt => {
+                                        const isOccupied = apt.residents.length > 0;
+                                        const borderColor = isOccupied ? '#3b82f6' : '#9ca3af';
+
+                                        content += `
+                                            <div style="padding: 0.75rem; margin-bottom: 0.75rem; background: #f9fafb; border-radius: 8px; border-left: 4px solid ${borderColor};">
+                                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                                    <strong style="font-size: 1rem; color: #1f2937;">${apt.block}-${apt.floor}/${apt.number}</strong>
+                                                    <span style="font-size: 0.85rem; color: ${borderColor}; font-weight: 600;">${isOccupied ? '🏠 Dolu' : '⚪ Boş'}</span>
+                                                </div>
+                                                ${apt.residents.length > 0 ? `
+                                                    <div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #e5e7eb;">
+                                                        ${apt.residents.map(resident => `
+                                                            <div style="margin-bottom: 0.5rem; padding: 0.5rem; background: white; border-radius: 4px;">
+                                                                <div style="font-size: 0.95rem; color: #374151; font-weight: 600; margin-bottom: 0.25rem;">
+                                                                    👤 ${resident.name}
+                                                                </div>
+                                                                ${resident.phone ? `
+                                                                    <div style="font-size: 0.85rem; color: #6b7280; margin-bottom: 0.15rem;">
+                                                                        📞 ${resident.phone}
+                                                                    </div>
+                                                                ` : ''}
+                                                                ${resident.email ? `
+                                                                    <div style="font-size: 0.85rem; color: #6b7280;">
+                                                                        📧 ${resident.email}
+                                                                    </div>
+                                                                ` : ''}
+                                                            </div>
+                                                        `).join('')}
+                                                    </div>
+                                                ` : `
+                                                    <div style="font-size: 0.9rem; color: #9ca3af; font-style: italic; margin-top: 0.5rem;">
+                                                        Boş Daire
+                                                    </div>
+                                                `}
+                                            </div>
+                                        `;
+                                    });
+
+                                    content += '</div>';
+                                } else {
+                                    content += '<p style="color: #999; font-style: italic;">Bu blokta kayıtlı daire bulunmamaktadır.</p>';
+                                }
+
+                                content += '</div>';
+                                popup.setContent(content);
+
+                            } catch (error) {
+                                console.error('Sakinler yüklenirken hata:', error);
+                                popup.setContent(`
+                                    <div style="padding: 1rem; color: #ef4444;">
+                                        <strong>Hata:</strong> Sakinler yüklenemedi.
+                                    </div>
+                                `);
+                            }
+                        });
+
+                        // Hover efekti
+                        layer.on('mouseover', function () {
+                            this.setStyle({
+                                fillOpacity: 0.4
+                            });
+                        });
+                        layer.on('mouseout', function () {
+                            this.setStyle({
+                                fillOpacity: 0.2
+                            });
+                        });
+                    }
+                }).addTo(map);
+
+                // Haritayı GeoJSON sınırlarına fit et
+                map.fitBounds(geojsonLayer.getBounds(), { padding: [50, 50] });
+            });
+
+        // Daire marker'larını yükle
+        loadApartmentMarkers();
+    }
+
+    // Daire marker'larını yükle
+    function loadApartmentMarkers() {
+        fetch('/map/api/apartments')
+            .then(res => res.json())
+            .then(apartments => {
+                allApartments = apartments;
+                updateMarkers();
+                updateStats();
+            });
+    }
+
+    // Marker rengini belirle
+    function getMarkerColor(occupancyStatus) {
+        return occupancyStatus === 'occupied' ? '#3b82f6' : '#9ca3af'; // Mavi: Dolu, Gri: Boş
+    }
+
+    // Marker'ları güncelle
+    function updateMarkers() {
+        // Eski marker'ları temizle
+        apartmentMarkers.forEach(marker => map.removeLayer(marker));
+        apartmentMarkers = [];
+
+        // Tüm daireleri göster (filtre kaldırıldı)
+        let filteredApartments = allApartments;
+
+        // Yeni marker'ları ekle
+        filteredApartments.forEach(apt => {
+            // Koordinat kontrolü
+            if (!apt.latitude || !apt.longitude || apt.latitude === 0 || apt.longitude === 0) {
+                return; // Koordinat yoksa atla
+            }
+
+            const color = getMarkerColor(apt.occupancy_status);
+
+            const marker = L.circleMarker([apt.latitude, apt.longitude], {
+                radius: 8,
+                fillColor: color,
+                color: '#fff',
+                weight: 2,
+                fillOpacity: 0.8
+            });
+
+            // Popup içeriği oluştur
+            let popupContent = `
+                <div style="min-width: 250px;">
+                    <h4 style="margin: 0 0 0.75rem 0; color: #1f2937; border-bottom: 2px solid ${color}; padding-bottom: 0.5rem;">
+                        🏠 ${apt.block}-${apt.floor}/${apt.number}
+                    </h4>
+            `;
+
+            if (apt.residents.length > 0) {
+                popupContent += '<div style="margin-bottom: 0.75rem;">';
+                apt.residents.forEach((resident, index) => {
+                    popupContent += `
+                        <div style="padding: 0.5rem; margin-bottom: 0.5rem; background: #f9fafb; border-radius: 6px;">
+                            <div style="font-size: 0.95rem; color: #374151; font-weight: 600; margin-bottom: 0.25rem;">
+                                👤 ${resident.name}
+                            </div>
+                            ${resident.phone ? `
+                                <div style="font-size: 0.85rem; color: #6b7280; margin-bottom: 0.15rem;">
+                                    📞 ${resident.phone}
+                                </div>
+                            ` : ''}
+                            ${resident.email ? `
+                                <div style="font-size: 0.85rem; color: #6b7280;">
+                                    📧 ${resident.email}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+                popupContent += '</div>';
+            } else {
+                popupContent += '<p style="color: #9ca3af; font-style: italic; margin: 0.5rem 0;">Boş Daire</p>';
+            }
+
+            popupContent += '</div>';
+
+            marker.bindPopup(popupContent);
+
+            marker.addTo(map);
+            apartmentMarkers.push(marker);
+        });
+    }
+
+    // İstatistikleri güncelle
+    function updateStats() {
+        const total = allApartments.length;
+        const occupied = allApartments.filter(apt => apt.occupancy_status === 'occupied').length;
+        const empty = allApartments.filter(apt => apt.occupancy_status === 'empty').length;
+
+        document.getElementById('stat-total').textContent = total;
+        document.getElementById('stat-occupied').textContent = occupied;
+        document.getElementById('stat-empty').textContent = empty;
+    }
+
+    // Haritayı başlat
+    document.addEventListener('DOMContentLoaded', function () {
+        initMap();
+    });
+</script>
+{% endblock %}

@@ -19,6 +19,7 @@ from routes.announcement_routes import announcement_bp
 from routes.request_routes import request_bp
 from routes.payment_plan_routes import payment_plan_bp
 from routes.users_routes import users_bp
+from routes.map_routes import map_bp
 
 # Blueprint'leri kaydet
 app.register_blueprint(auth_bp)
@@ -31,6 +32,7 @@ app.register_blueprint(announcement_bp)
 app.register_blueprint(request_bp)
 app.register_blueprint(payment_plan_bp)
 app.register_blueprint(users_bp)
+app.register_blueprint(map_bp)
 
 # Context processor - tüm template'lerde kullanılabilir değişkenler
 @app.context_processor
