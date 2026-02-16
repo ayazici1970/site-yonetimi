@@ -58,26 +58,11 @@ def dashboard():
     current_month = datetime.now().month
     current_year = datetime.now().year
     
-    # Bu ayın gelirleri (income tablosu)
-    monthly_income_from_table = conn.execute('''
+    # Bu ayın gelirleri (income tablosu - artık tüm aidatlar burada)
+    monthly_income = conn.execute('''
         SELECT SUM(amount) as total FROM income
         WHERE strftime('%m', income_date) = ? AND strftime('%Y', income_date) = ?
     ''', (f'{current_month:02d}', str(current_year))).fetchone()['total'] or 0
-    
-    # Bu ayın ödenen aidatları (dues tablosu - income'da olmayan eski kayıtlar için)
-    monthly_dues_only = conn.execute('''
-        SELECT SUM(paid_amount) as total FROM dues d
-        WHERE d.month = ? AND d.year = ? AND d.status = 'paid' AND d.paid_amount > 0
-        AND NOT EXISTS (
-            SELECT 1 FROM income i 
-            WHERE i.category = 'Aidat' 
-            AND strftime('%m', i.income_date) = ? 
-            AND strftime('%Y', i.income_date) = ?
-            AND i.description LIKE '%' || (SELECT a.block || '-' || a.floor || '/' || a.number FROM apartments a WHERE a.id = d.apartment_id) || '%'
-        )
-    ''', (current_month, current_year, f'{current_month:02d}', str(current_year))).fetchone()['total'] or 0
-    
-    monthly_income = monthly_income_from_table + monthly_dues_only
     
     # Bu ayın giderleri
     monthly_expense = conn.execute('''
@@ -86,25 +71,10 @@ def dashboard():
     ''', (f'{current_month:02d}', str(current_year))).fetchone()['total'] or 0
     
     # Kümülatif bakiye hesaplama (tüm zamanlar)
-    # Tüm zamanların geliri (income tablosu)
-    cumulative_income_from_table = conn.execute('''
+    # Tüm zamanların geliri (income tablosu - artık tüm aidatlar burada)
+    cumulative_income = conn.execute('''
         SELECT SUM(amount) as total FROM income
     ''').fetchone()['total'] or 0
-    
-    # Ödenen aidatlar (income'da olmayan eski kayıtlar için)
-    cumulative_dues_only = conn.execute('''
-        SELECT SUM(paid_amount) as total FROM dues d
-        WHERE d.status = 'paid' AND d.paid_amount > 0
-        AND NOT EXISTS (
-            SELECT 1 FROM income i 
-            WHERE i.category = 'Aidat'
-            AND strftime('%Y', i.income_date) = CAST(d.year AS TEXT)
-            AND strftime('%m', i.income_date) = printf('%02d', d.month)
-            AND i.description LIKE '%' || (SELECT a.block || '-' || a.floor || '/' || a.number FROM apartments a WHERE a.id = d.apartment_id) || '%'
-        )
-    ''').fetchone()['total'] or 0
-    
-    cumulative_income = cumulative_income_from_table + cumulative_dues_only
     
     # Tüm zamanların gideri
     cumulative_expense = conn.execute('''

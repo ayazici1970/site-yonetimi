@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, session
-from auth import login_required
+from auth import login_required, admin_or_user_required
 from services.report_service import (
     create_income_expense_report, 
     create_dues_report,
@@ -18,6 +18,7 @@ def reports_home():
 
 @report_bp.route('/income-expense', methods=['GET', 'POST'])
 @login_required
+@admin_or_user_required
 def income_expense_report():
     """Gelir-gider raporu"""
     if request.method == 'POST':

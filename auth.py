@@ -32,6 +32,25 @@ def admin_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+def admin_or_user_required(f):
+    """Admin veya user yetkisi gerektiren route'lar için decorator (member hariç)"""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            flash('Bu sayfaya erişmek için giriş yapmalısınız.', 'warning')
+            return redirect(url_for('auth.login'))
+        
+        conn = get_db_connection()
+        user = conn.execute('SELECT role FROM users WHERE id = ?', (session['user_id'],)).fetchone()
+        conn.close()
+        
+        if user is None or user['role'] not in ['admin', 'user']:
+            flash('Bu işlem için yetkiniz bulunmamaktadır.', 'danger')
+            return redirect(url_for('announcements.list_announcements'))
+        
+        return f(*args, **kwargs)
+    return decorated_function
+
 def verify_password(username, password):
     """Kullanıcı adı ve şifre doğrulama"""
     conn = get_db_connection()

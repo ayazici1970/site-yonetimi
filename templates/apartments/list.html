@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Daireler - Site Yönetimi{% endblock %}
+{% block title %}Daireler - Efesitesi Yönetimi{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -38,8 +38,11 @@
                     <td>{{ apartment.dues_coefficient }}</td>
                     <td>
                         <div class="d-flex gap-1">
-                            <a href="{{ url_for('apartments.edit_apartment', apartment_id=apartment.id) }}" class="btn btn-sm btn-secondary">Düzenle</a>
-                            <form method="POST" action="{{ url_for('apartments.delete_apartment', apartment_id=apartment.id) }}" style="display: inline;" onsubmit="return confirmDelete();">
+                            <a href="{{ url_for('apartments.edit_apartment', apartment_id=apartment.id) }}"
+                                class="btn btn-sm btn-secondary">Düzenle</a>
+                            <form method="POST"
+                                action="{{ url_for('apartments.delete_apartment', apartment_id=apartment.id) }}"
+                                style="display: inline;" onsubmit="return confirmDelete();">
                                 <button type="submit" class="btn btn-sm btn-danger">Sil</button>
                             </form>
                         </div>

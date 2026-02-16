@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
-from auth import login_required
+from auth import login_required, admin_or_user_required
 from database import get_db_connection
 from datetime import datetime
 
@@ -94,6 +94,7 @@ def add_request():
 
 @request_bp.route('/update/<int:request_id>', methods=['GET', 'POST'])
 @login_required
+@admin_or_user_required
 def update_request(request_id):
     """Talep durumunu güncelle"""
     conn = get_db_connection()
@@ -135,6 +136,7 @@ def update_request(request_id):
 
 @request_bp.route('/delete/<int:request_id>', methods=['POST'])
 @login_required
+@admin_or_user_required
 def delete_request(request_id):
     """Talep sil"""
     conn = get_db_connection()

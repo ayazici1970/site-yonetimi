@@ -21,7 +21,7 @@ class Config:
     PERMANENT_SESSION_LIFETIME = 3600  # 1 saat
     
     # Uygulama ayarları
-    APP_NAME = 'Site Yönetimi Sistemi'
+    APP_NAME = 'Efesitesi Yönetimi Sistemi'
     APP_VERSION = '1.1'
     ITEMS_PER_PAGE = 20
     

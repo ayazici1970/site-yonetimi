@@ -1,4 +1,4 @@
-# Site Yönetimi Sistemi v1.1
+# Efesitesi Yönetimi Sistemi v1.1
 
 Orta ölçekli siteler için kapsamlı, modern ve kullanıcı dostu site yönetimi uygulaması.
 

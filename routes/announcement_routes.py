@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
-from auth import login_required
+from auth import login_required, admin_or_user_required
 from database import get_db_connection
 
 announcement_bp = Blueprint('announcements', __name__, url_prefix='/announcements')
@@ -20,6 +20,7 @@ def list_announcements():
 
 @announcement_bp.route('/add', methods=['GET', 'POST'])
 @login_required
+@admin_or_user_required
 def add_announcement():
     """Yeni duyuru ekle"""
     if request.method == 'POST':
@@ -42,6 +43,7 @@ def add_announcement():
 
 @announcement_bp.route('/edit/<int:announcement_id>', methods=['GET', 'POST'])
 @login_required
+@admin_or_user_required
 def edit_announcement(announcement_id):
     """Duyuru düzenle"""
     conn = get_db_connection()
@@ -69,6 +71,7 @@ def edit_announcement(announcement_id):
 
 @announcement_bp.route('/delete/<int:announcement_id>', methods=['POST'])
 @login_required
+@admin_or_user_required
 def delete_announcement(announcement_id):
     """Duyuru sil"""
     conn = get_db_connection()

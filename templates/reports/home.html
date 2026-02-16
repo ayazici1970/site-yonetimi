@@ -1,19 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Raporlar - Site Yönetimi{% endblock %}
+{% block title %}Raporlar - Efesitesi Yönetimi{% endblock %}
 {% block content %}
 <div class="page-header">
     <h1 class="page-title">📈 Raporlar</h1>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+    {% if current_user.role in ['admin', 'user'] %}
     <div class="card">
-        <div class="card-header"><h3 class="card-title">💳 Gelir-Gider Raporu</h3></div>
+        <div class="card-header">
+            <h3 class="card-title">💳 Gelir-Gider Raporu</h3>
+        </div>
         <div class="card-body">
             <p>Belirli bir tarih aralığı için gelir ve gider raporunu görüntüleyin ve PDF olarak indirin.</p>
             <a href="{{ url_for('reports.income_expense_report') }}" class="btn btn-primary mt-2">Rapor Oluştur</a>
         </div>
     </div>
+    {% endif %}
     <div class="card">
-        <div class="card-header"><h3 class="card-title">💰 Aidat Raporu</h3></div>
+        <div class="card-header">
+            <h3 class="card-title">💰 Aidat Raporu</h3>
+        </div>
         <div class="card-body">
             <p>Aylık veya tüm dönemler için aidat raporunu görüntüleyin ve PDF olarak indirin.</p>
             <a href="{{ url_for('reports.dues_report') }}" class="btn btn-primary mt-2">Rapor Oluştur</a>

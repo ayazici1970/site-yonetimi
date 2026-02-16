@@ -19,7 +19,12 @@ def login():
             session['full_name'] = user['full_name']
             session['role'] = user['role']
             flash(f'Hoş geldiniz, {user["full_name"]}!', 'success')
-            return redirect(url_for('dashboard'))
+            
+            # Member kullanıcılar harita sayfasına, diğerleri dashboard'a yönlendirilir
+            if user['role'] == 'member':
+                return redirect(url_for('map.index'))
+            else:
+                return redirect(url_for('dashboard'))
         else:
             flash('Kullanıcı adı veya şifre hatalı!', 'danger')
     

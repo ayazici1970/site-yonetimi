@@ -1,4 +1,4 @@
-// Site Yönetimi Sistemi - Ana JavaScript
+// Efesitesi Yönetimi Sistemi - Ana JavaScript
 
 // Flash mesajlarını otomatik kapat
 document.addEventListener('DOMContentLoaded', function() {

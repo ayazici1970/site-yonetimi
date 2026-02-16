@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Giderler - Site Yönetimi{% endblock %}
+{% block title %}Giderler - Efesitesi Yönetimi{% endblock %}
 {% block content %}
 <div class="page-header">
     <h1 class="page-title">💸 Giderler</h1>
@@ -9,7 +9,16 @@
     <div class="table-container">
         <table class="table">
             <thead>
-                <tr><th>Tarih</th><th>Kategori</th><th>Alt Kategori</th><th>Açıklama</th><th>Fatura No</th><th>Tutar</th><th>Kaydeden</th><th>İşlem</th></tr>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Kategori</th>
+                    <th>Alt Kategori</th>
+                    <th>Açıklama</th>
+                    <th>Fatura No</th>
+                    <th>Tutar</th>
+                    <th>Kaydeden</th>
+                    <th>İşlem</th>
+                </tr>
             </thead>
             <tbody>
                 {% for expense in expenses %}
@@ -22,13 +31,16 @@
                     <td><strong style="color: var(--danger);">{{ "%.2f"|format(expense.amount) }} ₺</strong></td>
                     <td>{{ expense.created_by_name or '-' }}</td>
                     <td>
-                        <form method="POST" action="{{ url_for('finance.delete_expense', expense_id=expense.id) }}" style="display: inline;" onsubmit="return confirmDelete();">
+                        <form method="POST" action="{{ url_for('finance.delete_expense', expense_id=expense.id) }}"
+                            style="display: inline;" onsubmit="return confirmDelete();">
                             <button type="submit" class="btn btn-sm btn-danger">Sil</button>
                         </form>
                     </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="8" class="text-center text-muted">Henüz gider kaydı bulunmamaktadır.</td></tr>
+                <tr>
+                    <td colspan="8" class="text-center text-muted">Henüz gider kaydı bulunmamaktadır.</td>
+                </tr>
                 {% endfor %}
             </tbody>
         </table>

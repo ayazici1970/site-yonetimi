@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Site Yönetimi Sistemi{% endblock %}</title>
+    <title>{% block title %}Efesitesi Yönetimi Sistemi{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block extra_css %}{% endblock %}
 </head>
@@ -17,12 +17,44 @@
             <div class="sidebar-logo">
                 <div class="sidebar-logo-icon">🏢</div>
                 <div class="sidebar-logo-text">
-                    <h2>Site Yönetimi</h2>
+                    <h2>Efesitesi Yönetimi</h2>
                 </div>
             </div>
 
             <nav>
                 <ul class="sidebar-nav">
+                    {% if current_user.role == 'member' %}
+                    <!-- Member: Harita, Duyurular, Talepler, Raporlar -->
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('map.index') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'map' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">🗺️</span>
+                            <span>Harita</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('announcements.list_announcements') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'announcements' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">📢</span>
+                            <span>Duyurular</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('requests.list_requests') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'requests' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">📝</span>
+                            <span>Talepler</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('reports.reports_home') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'reports' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">📈</span>
+                            <span>Raporlar</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <!-- Admin & User: Tüm menü -->
                     <li class="sidebar-nav-item">
                         <a href="{{ url_for('dashboard') }}"
                             class="sidebar-nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
@@ -101,6 +133,7 @@
                             <span>Kullanıcılar</span>
                         </a>
                     </li>
+                    {% endif %}
                     {% endif %}
                     <li class="sidebar-nav-item" style="margin-top: auto; padding-top: 2rem;">
                         <a href="{{ url_for('auth.logout') }}" class="sidebar-nav-link">

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Aidat Düzenle - Efesitesi Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">✏️ Aidat Düzenle</h1>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 1.5rem;">Aidat Bilgileri</h3>
+
+    <form method="POST">
+        <!-- Daire Bilgisi (Salt Okunur) -->
+        <div class="form-group">
+            <label>Daire</label>
+            <input type="text" class="form-control"
+                value="{{ dues.block or '' }}-{{ dues.floor or '' }}/{{ dues.number }}" readonly>
+        </div>
+
+        <!-- Sakin Bilgisi (Salt Okunur) -->
+        <div class="form-group">
+            <label>Sakin</label>
+            <input type="text" class="form-control" value="{{ dues.full_name or 'Belirtilmemiş' }}" readonly>
+        </div>
+
+        <!-- Dönem -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="month">Ay *</label>
+                    <select name="month" id="month" class="form-control" required>
+                        <option value="1" {% if dues.month==1 %}selected{% endif %}>Ocak</option>
+                        <option value="2" {% if dues.month==2 %}selected{% endif %}>Şubat</option>
+                        <option value="3" {% if dues.month==3 %}selected{% endif %}>Mart</option>
+                        <option value="4" {% if dues.month==4 %}selected{% endif %}>Nisan</option>
+                        <option value="5" {% if dues.month==5 %}selected{% endif %}>Mayıs</option>
+                        <option value="6" {% if dues.month==6 %}selected{% endif %}>Haziran</option>
+                        <option value="7" {% if dues.month==7 %}selected{% endif %}>Temmuz</option>
+                        <option value="8" {% if dues.month==8 %}selected{% endif %}>Ağustos</option>
+                        <option value="9" {% if dues.month==9 %}selected{% endif %}>Eylül</option>
+                        <option value="10" {% if dues.month==10 %}selected{% endif %}>Ekim</option>
+                        <option value="11" {% if dues.month==11 %}selected{% endif %}>Kasım</option>
+                        <option value="12" {% if dues.month==12 %}selected{% endif %}>Aralık</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="year">Yıl *</label>
+                    <input type="number" name="year" id="year" class="form-control" value="{{ dues.year }}" min="2020"
+                        max="2030" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tutar -->
+        <div class="form-group">
+            <label for="amount">Aidat Tutarı (₺) *</label>
+            <input type="number" name="amount" id="amount" class="form-control" value="{{ dues.amount }}" step="0.01"
+                min="0" required>
+        </div>
+
+        <!-- Geç Ödeme Ücreti -->
+        <div class="form-group">
+            <label for="late_fee">Geç Ödeme Ücreti (₺)</label>
+            <input type="number" name="late_fee" id="late_fee" class="form-control" value="{{ dues.late_fee or 0 }}"
+                step="0.01" min="0">
+        </div>
+
+        <!-- Ödeme Bilgileri -->
+        <div class="form-group">
+            <label for="paid_amount">Ödenen Tutar (₺)</label>
+            <input type="number" name="paid_amount" id="paid_amount" class="form-control"
+                value="{{ dues.paid_amount or 0 }}" step="0.01" min="0">
+            <small class="form-text text-muted">Bu aidattan şu ana kadar ödenen toplam tutar</small>
+        </div>
+
+        <div class="form-group">
+            <label for="payment_date">Ödeme Tarihi</label>
+            <input type="date" name="payment_date" id="payment_date" class="form-control"
+                value="{{ dues.payment_date or '' }}">
+            <small class="form-text text-muted">Son ödeme tarihi (boş bırakılabilir)</small>
+        </div>
+
+
+
+        <!-- Butonlar -->
+        <div class="d-flex gap-2" style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">💾 Kaydet</button>
+            <a href="{{ url_for('dues.list_dues') }}" class="btn btn-secondary">❌ İptal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

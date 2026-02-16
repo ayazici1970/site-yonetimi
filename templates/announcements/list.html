@@ -1,9 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Duyurular - Site Yönetimi{% endblock %}
+{% block title %}Duyurular - Efesitesi Yönetimi{% endblock %}
 {% block content %}
 <div class="page-header">
     <h1 class="page-title">📢 Duyurular</h1>
+    {% if current_user.role in ['admin', 'user'] %}
     <a href="{{ url_for('announcements.add_announcement') }}" class="btn btn-primary">+ Yeni Duyuru</a>
+    {% endif %}
 </div>
 <div style="display: grid; gap: 1.5rem;">
     {% for announcement in announcements %}
@@ -18,16 +20,22 @@
         </div>
         <div class="card-body">
             <p style="white-space: pre-wrap;">{{ announcement.content }}</p>
-            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--text-muted);">
+            <div
+                style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--text-muted);">
                 <strong>{{ announcement.created_by_name }}</strong> - {{ announcement.created_at }}
             </div>
         </div>
+        {% if current_user.role in ['admin', 'user'] %}
         <div style="padding: 1rem; border-top: 1px solid var(--border); display: flex; gap: 0.5rem;">
-            <a href="{{ url_for('announcements.edit_announcement', announcement_id=announcement.id) }}" class="btn btn-sm btn-secondary">Düzenle</a>
-            <form method="POST" action="{{ url_for('announcements.delete_announcement', announcement_id=announcement.id) }}" style="display: inline;" onsubmit="return confirmDelete();">
+            <a href="{{ url_for('announcements.edit_announcement', announcement_id=announcement.id) }}"
+                class="btn btn-sm btn-secondary">Düzenle</a>
+            <form method="POST"
+                action="{{ url_for('announcements.delete_announcement', announcement_id=announcement.id) }}"
+                style="display: inline;" onsubmit="return confirmDelete();">
                 <button type="submit" class="btn btn-sm btn-danger">Sil</button>
             </form>
         </div>
+        {% endif %}
     </div>
     {% else %}
     <div class="card">

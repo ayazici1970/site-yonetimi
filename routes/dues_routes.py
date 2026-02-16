@@ -136,6 +136,106 @@ def list_debtors():
     debtors = get_all_debtors()
     return render_template('dues/debtors.html', debtors=debtors)
 
+@dues_bp.route('/edit/<int:dues_id>', methods=['GET', 'POST'])
+@login_required
+def edit_dues(dues_id):
+    """Aidat düzenle"""
+    conn = get_db_connection()
+    
+    if request.method == 'POST':
+        month = int(request.form.get('month'))
+        year = int(request.form.get('year'))
+        amount = float(request.form.get('amount'))
+        late_fee = float(request.form.get('late_fee', 0))
+        paid_amount = float(request.form.get('paid_amount', 0))
+        payment_date = request.form.get('payment_date') or None
+        
+        # Eski aidat bilgisini al
+        old_dues = conn.execute('SELECT * FROM dues WHERE id = ?', (dues_id,)).fetchone()
+        old_paid_amount = old_dues['paid_amount']
+        
+        # Durumu otomatik hesapla
+        total_due = amount + late_fee
+        if paid_amount >= total_due:
+            status = 'paid'
+        elif paid_amount > 0:
+            status = 'partial'
+        else:
+            status = 'unpaid'
+        
+        # Aidat kaydını güncelle
+        conn.execute('''
+            UPDATE dues 
+            SET month = ?, year = ?, amount = ?, late_fee = ?, 
+                paid_amount = ?, payment_date = ?, status = ?
+            WHERE id = ?
+        ''', (month, year, amount, late_fee, paid_amount, payment_date, status, dues_id))
+        
+        # Eğer ödeme tutarı değiştiyse, income tablosunu da güncelle
+        if paid_amount != old_paid_amount:
+            # Daire bilgisini al
+            apartment = conn.execute('''
+                SELECT a.*, r.full_name 
+                FROM apartments a
+                LEFT JOIN residents r ON a.id = r.apartment_id AND r.is_active = 1
+                WHERE a.id = ?
+            ''', (old_dues['apartment_id'],)).fetchone()
+            
+            apartment_desc = f"{apartment['block'] or ''}-{apartment['floor'] or ''}/{apartment['number']}"
+            resident_name = apartment['full_name'] if apartment['full_name'] else 'Bilinmiyor'
+            
+            month_names = {
+                1: 'Ocak', 2: 'Şubat', 3: 'Mart', 4: 'Nisan',
+                5: 'Mayıs', 6: 'Haziran', 7: 'Temmuz', 8: 'Ağustos',
+                9: 'Eylül', 10: 'Ekim', 11: 'Kasım', 12: 'Aralık'
+            }
+            
+            description = f"Aidat Ödemesi - {month_names[month]} {year} - Daire: {apartment_desc} - {resident_name}"
+            
+            # Bu aidatla ilişkili income kaydını bul ve güncelle
+            # Açıklamada daire numarası geçen ve kategori Aidat olan kayıtları ara
+            existing_income = conn.execute('''
+                SELECT id FROM income 
+                WHERE category = 'Aidat' 
+                AND description LIKE ?
+                AND strftime('%m', income_date) = ?
+                AND strftime('%Y', income_date) = ?
+            ''', (f'%{apartment_desc}%', f'{old_dues["month"]:02d}', str(old_dues['year']))).fetchone()
+            
+            if existing_income and paid_amount > 0:
+                # Mevcut income kaydını güncelle
+                conn.execute('''
+                    UPDATE income 
+                    SET amount = ?, income_date = ?, description = ?
+                    WHERE id = ?
+                ''', (paid_amount, payment_date, description, existing_income['id']))
+            elif existing_income and paid_amount == 0:
+                # Ödeme sıfırlandıysa income kaydını sil
+                conn.execute('DELETE FROM income WHERE id = ?', (existing_income['id'],))
+            elif not existing_income and paid_amount > 0:
+                # Yeni income kaydı oluştur
+                conn.execute('''
+                    INSERT INTO income (category, description, amount, income_date)
+                    VALUES (?, ?, ?, ?)
+                ''', ('Aidat', description, paid_amount, payment_date))
+        
+        conn.commit()
+        conn.close()
+        
+        flash('Aidat bilgileri güncellendi!', 'success')
+        return redirect(url_for('dues.list_dues'))
+    
+    dues = conn.execute('''
+        SELECT d.*, a.block, a.floor, a.number, r.full_name
+        FROM dues d
+        LEFT JOIN apartments a ON d.apartment_id = a.id
+        LEFT JOIN residents r ON a.id = r.apartment_id AND r.is_active = 1
+        WHERE d.id = ?
+    ''', (dues_id,)).fetchone()
+    conn.close()
+    
+    return render_template('dues/edit.html', dues=dues)
+
 @dues_bp.route('/apartment/<int:apartment_id>')
 @login_required
 def apartment_dues(apartment_id):

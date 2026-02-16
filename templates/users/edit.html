@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Kullanıcı Düzenle - Efesitesi Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">👤 Kullanıcı Düzenle</h1>
+    <a href="{{ url_for('users.list_users') }}" class="btn btn-secondary">← Geri Dön</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Kullanıcı Bilgilerini Düzenle</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="form-group">
+                <label for="username">Kullanıcı Adı *</label>
+                <input type="text" class="form-control" id="username" name="username" value="{{ user.username }}"
+                    required readonly>
+                <small class="form-text text-muted">Kullanıcı adı değiştirilemez</small>
+            </div>
+
+            <div class="form-group">
+                <label for="full_name">Ad Soyad *</label>
+                <input type="text" class="form-control" id="full_name" name="full_name" value="{{ user.full_name }}"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="role">Rol *</label>
+                <select class="form-control" id="role" name="role" required>
+                    <option value="user" {% if user.role=='user' %}selected{% endif %}>Kullanıcı</option>
+                    <option value="admin" {% if user.role=='admin' %}selected{% endif %}>Admin</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="new_password">Yeni Şifre</label>
+                <input type="password" class="form-control" id="new_password" name="new_password"
+                    placeholder="Değiştirmek istemiyorsanız boş bırakın">
+                <small class="form-text text-muted">Şifreyi değiştirmek istemiyorsanız bu alanı boş bırakın</small>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Yeni Şifre (Tekrar)</label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                    placeholder="Yeni şifreyi tekrar girin">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 Kaydet</button>
+                <a href="{{ url_for('users.list_users') }}" class="btn btn-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

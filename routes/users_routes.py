@@ -75,3 +75,62 @@ def toggle_user(user_id):
     
     conn.close()
     return redirect(url_for('users.list_users'))
+
+@users_bp.route('/edit/<int:user_id>', methods=['GET', 'POST'])
+@admin_required
+def edit_user(user_id):
+    """Kullanıcı düzenle"""
+    conn = get_db_connection()
+    
+    if request.method == 'POST':
+        full_name = request.form.get('full_name')
+        role = request.form.get('role', 'user')
+        new_password = request.form.get('new_password')
+        confirm_password = request.form.get('confirm_password')
+        
+        # Validasyon
+        if not full_name:
+            flash('Ad Soyad alanı zorunludur!', 'danger')
+            return redirect(url_for('users.edit_user', user_id=user_id))
+        
+        # Şifre değişikliği kontrolü
+        if new_password:
+            if new_password != confirm_password:
+                flash('Şifreler eşleşmiyor!', 'danger')
+                return redirect(url_for('users.edit_user', user_id=user_id))
+            
+            # Şifreyi hashle ve güncelle
+            from werkzeug.security import generate_password_hash
+            hashed_password = generate_password_hash(new_password, method='pbkdf2:sha256')
+            conn.execute('''
+                UPDATE users 
+                SET full_name = ?, role = ?, password_hash = ?
+                WHERE id = ?
+            ''', (full_name, role, hashed_password, user_id))
+        else:
+            # Sadece ad soyad ve rol güncelle
+            conn.execute('''
+                UPDATE users 
+                SET full_name = ?, role = ?
+                WHERE id = ?
+            ''', (full_name, role, user_id))
+        
+        conn.commit()
+        conn.close()
+        flash('Kullanıcı başarıyla güncellendi!', 'success')
+        return redirect(url_for('users.list_users'))
+    
+    # GET request - kullanıcı bilgilerini getir
+    user = conn.execute('''
+        SELECT id, username, full_name, role, is_active
+        FROM users
+        WHERE id = ?
+    ''', (user_id,)).fetchone()
+    
+    conn.close()
+    
+    if not user:
+        flash('Kullanıcı bulunamadı!', 'danger')
+        return redirect(url_for('users.list_users'))
+    
+    return render_template('users/edit.html', user=user)

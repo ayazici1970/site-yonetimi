@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Aidat Yönetimi - Site Yönetimi{% endblock %}
+{% block title %}Aidat Yönetimi - Efesitesi Yönetimi{% endblock %}
 {% block content %}
 <div class="page-header">
     <h1 class="page-title">💰 Aidat Yönetimi</h1>
@@ -75,10 +75,17 @@
                     <td>{{ "%.2f"|format(dues.paid_amount) }} ₺</td>
                     <td>{{ "%.2f"|format(dues.amount + dues.late_fee - dues.paid_amount) }} ₺</td>
                     <td><span
-                            class="badge badge-{% if dues.status == 'paid' %}success{% elif dues.status == 'partial' %}warning{% else %}danger{% endif %}">{{
-                            dues.status }}</span></td>
-                    <td><a href="{{ url_for('dues.record_dues_payment', dues_id=dues.id) }}"
-                            class="btn btn-sm btn-primary">Ödeme Kaydet</a></td>
+                            class="badge badge-{% if dues.status == 'paid' %}success{% elif dues.status == 'partial' %}warning{% else %}danger{% endif %}">{%
+                            if dues.status == 'paid' %}Ödendi{% elif dues.status == 'partial' %}Kısmi Ödendi{% else
+                            %}Ödenmedi{% endif %}</span></td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('dues.record_dues_payment', dues_id=dues.id) }}"
+                                class="btn btn-sm btn-primary">Ödeme Kaydet</a>
+                            <a href="{{ url_for('dues.edit_dues', dues_id=dues.id) }}"
+                                class="btn btn-sm btn-secondary">Düzenle</a>
+                        </div>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -137,10 +144,17 @@
                         <td>{{ "%.2f"|format(dues.paid_amount) }} ₺</td>
                         <td>{{ "%.2f"|format(dues.amount + dues.late_fee - dues.paid_amount) }} ₺</td>
                         <td><span
-                                class="badge badge-{% if dues.status == 'paid' %}success{% elif dues.status == 'partial' %}warning{% else %}danger{% endif %}">{{
-                                dues.status }}</span></td>
-                        <td><a href="{{ url_for('dues.record_dues_payment', dues_id=dues.id) }}"
-                                class="btn btn-sm btn-primary">Ödeme Kaydet</a></td>
+                                class="badge badge-{% if dues.status == 'paid' %}success{% elif dues.status == 'partial' %}warning{% else %}danger{% endif %}">{%
+                                if dues.status == 'paid' %}Ödendi{% elif dues.status == 'partial' %}Kısmi Ödendi{% else
+                                %}Ödenmedi{% endif %}</span></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('dues.record_dues_payment', dues_id=dues.id) }}"
+                                    class="btn btn-sm btn-primary">Ödeme Kaydet</a>
+                                <a href="{{ url_for('dues.edit_dues', dues_id=dues.id) }}"
+                                    class="btn btn-sm btn-secondary">Düzenle</a>
+                            </div>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>

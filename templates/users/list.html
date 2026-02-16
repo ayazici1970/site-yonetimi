@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Kullanıcı Yönetimi - Site Yönetimi{% endblock %}
+{% block title %}Kullanıcı Yönetimi - Efesitesi Yönetimi{% endblock %}
 {% block content %}
 <div class="page-header">
     <h1 class="page-title">👥 Kullanıcı Yönetimi</h1>
@@ -44,6 +44,9 @@
                     </td>
                     <td>{{ user.created_at }}</td>
                     <td>
+                        <a href="{{ url_for('users.edit_user', user_id=user.id) }}" class="btn btn-sm btn-primary">
+                            Düzenle
+                        </a>
                         <form method="POST" action="{{ url_for('users.toggle_user', user_id=user.id) }}"
                             style="display: inline;">
                             {% if user.is_active %}

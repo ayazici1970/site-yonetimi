@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Gider Ekle - Site Yönetimi{% endblock %}
+{% block title %}Gider Ekle - Efesitesi Yönetimi{% endblock %}
 {% block content %}
 <div class="page-header">
     <h1 class="page-title">💸 Yeni Gider Ekle</h1>
@@ -47,19 +47,19 @@
     </form>
 </div>
 <script>
-const categories = {{ categories|tojson }};
-function updateSubcategories() {
-    const category = document.getElementById('category').value;
-    const subcategorySelect = document.getElementById('subcategory');
-    subcategorySelect.innerHTML = '<option value="">Seçiniz...</option>';
-    if (category && categories[category]) {
-        categories[category].forEach(sub => {
-            const option = document.createElement('option');
-            option.value = sub;
-            option.textContent = sub;
-            subcategorySelect.appendChild(option);
-        });
+    const categories = {{ categories| tojson }};
+    function updateSubcategories() {
+        const category = document.getElementById('category').value;
+        const subcategorySelect = document.getElementById('subcategory');
+        subcategorySelect.innerHTML = '<option value="">Seçiniz...</option>';
+        if (category && categories[category]) {
+            categories[category].forEach(sub => {
+                const option = document.createElement('option');
+                option.value = sub;
+                option.textContent = sub;
+                subcategorySelect.appendChild(option);
+            });
+        }
     }
-}
 </script>
 {% endblock %}

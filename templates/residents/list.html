@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Site Sakinleri - Site Yönetimi{% endblock %}
+{% block title %}Site Sakinleri - Efesitesi Yönetimi{% endblock %}
 
 {% block content %}
 <div class="page-header">
@@ -35,15 +35,18 @@
                     <td>{{ resident.tc_no or '-' }}</td>
                     <td>
                         {% if resident.is_active %}
-                            <span class="badge badge-success">Aktif</span>
+                        <span class="badge badge-success">Aktif</span>
                         {% else %}
-                            <span class="badge badge-danger">Pasif</span>
+                        <span class="badge badge-danger">Pasif</span>
                         {% endif %}
                     </td>
                     <td>
                         <div class="d-flex gap-1">
-                            <a href="{{ url_for('residents.edit_resident', resident_id=resident.id) }}" class="btn btn-sm btn-secondary">Düzenle</a>
-                            <form method="POST" action="{{ url_for('residents.delete_resident', resident_id=resident.id) }}" style="display: inline;" onsubmit="return confirmDelete();">
+                            <a href="{{ url_for('residents.edit_resident', resident_id=resident.id) }}"
+                                class="btn btn-sm btn-secondary">Düzenle</a>
+                            <form method="POST"
+                                action="{{ url_for('residents.delete_resident', resident_id=resident.id) }}"
+                                style="display: inline;" onsubmit="return confirmDelete();">
                                 <button type="submit" class="btn btn-sm btn-danger">Sil</button>
                             </form>
                         </div>

@@ -1,6 +1,6 @@
 # 🚀 PythonAnywhere Deployment Rehberi
 
-Site Yönetimi Sistemi uygulamanızı PythonAnywhere'de yayınlamak için adım adım rehber.
+Efesitesi Yönetimi Sistemi uygulamanızı PythonAnywhere'de yayınlamak için adım adım rehber.
 
 ## 📋 Ön Hazırlık
 
@@ -27,7 +27,7 @@ Site Yönetimi Sistemi uygulamanızı PythonAnywhere'de yayınlamak için adım 
 2. "New repository" butonuna tıklayın
 3. Repository bilgilerini girin:
    - Name: `site-yonetimi`
-   - Description: "Site Yönetimi Sistemi"
+   - Description: "Efesitesi Yönetimi Sistemi"
    - **Private** seçin (önemli!)
 4. "Create repository" tıklayın
 
@@ -45,7 +45,7 @@ git init
 git add .
 
 # Commit yap
-git commit -m "Initial commit - Site Yönetimi Sistemi"
+git commit -m "Initial commit - Efesitesi Yönetimi Sistemi"
 
 # GitHub'a bağlan (YOUR-USERNAME yerine kendi kullanıcı adınızı yazın)
 git remote add origin https://github.com/YOUR-USERNAME/site-yonetimi.git

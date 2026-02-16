@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Site Haritası - Site Yönetimi{% endblock %}
+{% block title %}Site Haritası - Efesitesi Yönetimi{% endblock %}
 {% block content %}
 <div class="page-header">
     <h1 class="page-title">🗺️ Site Haritası</h1>
@@ -50,11 +50,96 @@
         // Harita oluştur
         map = L.map('map').setView([40.249, 28.969], 18);
 
-        // OpenStreetMap tile layer
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        // Base layers tanımla
+        const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors',
             maxZoom: 19
-        }).addTo(map);
+        });
+
+        const satelliteLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+            attribution: '© Google',
+            maxZoom: 20
+        });
+
+        // Varsayılan olarak OSM katmanını ekle
+        osmLayer.addTo(map);
+
+        // Basemap değiştirme kontrolü ekle
+        const basemapControl = L.control({ position: 'topright' });
+
+        basemapControl.onAdd = function (map) {
+            const div = L.DomUtil.create('div', 'basemap-control');
+            div.innerHTML = `
+                <div style="background: white; padding: 8px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+                    <button id="btn-osm" class="basemap-btn active" style="
+                        padding: 8px 12px;
+                        margin: 2px;
+                        border: 2px solid #3388ff;
+                        background: #3388ff;
+                        color: white;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        font-size: 13px;
+                        transition: all 0.2s;
+                    ">🗺️ Harita</button>
+                    <button id="btn-satellite" class="basemap-btn" style="
+                        padding: 8px 12px;
+                        margin: 2px;
+                        border: 2px solid #ddd;
+                        background: white;
+                        color: #333;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-weight: 600;
+                        font-size: 13px;
+                        transition: all 0.2s;
+                    ">🛰️ Uydu</button>
+                </div>
+            `;
+
+            // Click olaylarını engelle (haritaya tıklama olarak algılanmasın)
+            L.DomEvent.disableClickPropagation(div);
+
+            return div;
+        };
+
+        basemapControl.addTo(map);
+
+        // Basemap değiştirme butonları
+        let currentLayer = osmLayer;
+
+        document.addEventListener('click', function (e) {
+            if (e.target.id === 'btn-osm') {
+                if (currentLayer !== osmLayer) {
+                    map.removeLayer(currentLayer);
+                    osmLayer.addTo(map);
+                    currentLayer = osmLayer;
+
+                    // Buton stillerini güncelle
+                    document.getElementById('btn-osm').style.background = '#3388ff';
+                    document.getElementById('btn-osm').style.color = 'white';
+                    document.getElementById('btn-osm').style.borderColor = '#3388ff';
+                    document.getElementById('btn-satellite').style.background = 'white';
+                    document.getElementById('btn-satellite').style.color = '#333';
+                    document.getElementById('btn-satellite').style.borderColor = '#ddd';
+                }
+            } else if (e.target.id === 'btn-satellite') {
+                if (currentLayer !== satelliteLayer) {
+                    map.removeLayer(currentLayer);
+                    satelliteLayer.addTo(map);
+                    currentLayer = satelliteLayer;
+
+                    // Buton stillerini güncelle
+                    document.getElementById('btn-satellite').style.background = '#3388ff';
+                    document.getElementById('btn-satellite').style.color = 'white';
+                    document.getElementById('btn-satellite').style.borderColor = '#3388ff';
+                    document.getElementById('btn-osm').style.background = 'white';
+                    document.getElementById('btn-osm').style.color = '#333';
+                    document.getElementById('btn-osm').style.borderColor = '#ddd';
+                }
+            }
+        });
 
         // GeoJSON blokları yükle
         fetch('/static/data/efe_sitesi.geojson')
@@ -69,6 +154,27 @@
                     },
                     onEachFeature: (feature, layer) => {
                         const blockName = feature.properties.ad;
+
+                        // Blok label'ı ekle (kalıcı tooltip)
+                        const center = layer.getBounds().getCenter();
+                        L.marker(center, {
+                            icon: L.divIcon({
+                                className: 'block-label',
+                                html: `<div style="
+                                    background: rgba(51, 136, 255, 0.9);
+                                    color: white;
+                                    padding: 6px 12px;
+                                    border-radius: 6px;
+                                    font-weight: bold;
+                                    font-size: 14px;
+                                    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+                                    white-space: nowrap;
+                                    border: 2px solid white;
+                                ">${blockName}</div>`,
+                                iconSize: [80, 30],
+                                iconAnchor: [40, 15]
+                            })
+                        }).addTo(map);
 
                         // Dinamik popup oluştur
                         const popup = L.popup({
