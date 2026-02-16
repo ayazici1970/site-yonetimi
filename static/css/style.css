@@ -156,7 +156,7 @@ a:hover {
     position: fixed;
     height: 100vh;
     overflow-y: auto;
-    z-index: 100;
+    z-index: 2000;
 }
 
 .sidebar-logo {
@@ -753,7 +753,7 @@ textarea.form-control {
     position: fixed;
     top: 1rem;
     left: 1rem;
-    z-index: 1000;
+    z-index: 2100;
     background: var(--bg-secondary);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -804,6 +804,7 @@ textarea.form-control {
     .sidebar.active {
         transform: translateX(0);
         box-shadow: var(--shadow-xl);
+        z-index: 2500;
     }
 
     .main-content {
