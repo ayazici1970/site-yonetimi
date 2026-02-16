@@ -77,6 +77,27 @@
                         </a>
                     </li>
                     <li class="sidebar-nav-item">
+                        <a href="{{ url_for('announcements.list_announcements') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'announcements' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">📢</span>
+                            <span>Duyurular</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('requests.list_requests') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'requests' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">📝</span>
+                            <span>Talepler</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
+                        <a href="{{ url_for('reports.reports_home') }}"
+                            class="sidebar-nav-link {% if request.endpoint and 'reports' in request.endpoint %}active{% endif %}">
+                            <span class="sidebar-nav-icon">📈</span>
+                            <span>Raporlar</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-nav-item">
                         <a href="{{ url_for('apartments.list_apartments') }}"
                             class="sidebar-nav-link {% if request.endpoint and 'apartments' in request.endpoint %}active{% endif %}">
                             <span class="sidebar-nav-icon">🏠</span>
@@ -111,29 +132,9 @@
                             <span>Gelir-Gider</span>
                         </a>
                     </li>
-                    <li class="sidebar-nav-item">
-                        <a href="{{ url_for('announcements.list_announcements') }}"
-                            class="sidebar-nav-link {% if request.endpoint and 'announcements' in request.endpoint %}active{% endif %}">
-                            <span class="sidebar-nav-icon">📢</span>
-                            <span>Duyurular</span>
-                        </a>
-                    </li>
-                    <li class="sidebar-nav-item">
-                        <a href="{{ url_for('requests.list_requests') }}"
-                            class="sidebar-nav-link {% if request.endpoint and 'requests' in request.endpoint %}active{% endif %}">
-                            <span class="sidebar-nav-icon">📝</span>
-                            <span>Talepler</span>
-                        </a>
-                    </li>
-                    <li class="sidebar-nav-item">
-                        <a href="{{ url_for('reports.reports_home') }}"
-                            class="sidebar-nav-link {% if request.endpoint and 'reports' in request.endpoint %}active{% endif %}">
-                            <span class="sidebar-nav-icon">📈</span>
-                            <span>Raporlar</span>
-                        </a>
-                    </li>
                     {% if current_user.role == 'admin' %}
-                    <li class="sidebar-nav-item">
+                    <li class="sidebar-nav-item"
+                        style="border-top: 1px solid var(--border); margin-top: 1rem; padding-top: 1rem;">
                         <a href="{{ url_for('users.list_users') }}"
                             class="sidebar-nav-link {% if request.endpoint and 'users' in request.endpoint %}active{% endif %}">
                             <span class="sidebar-nav-icon">👥</span>
@@ -142,7 +143,7 @@
                     </li>
                     {% endif %}
                     {% endif %}
-                    <li class="sidebar-nav-item" style="margin-top: auto; padding-top: 2rem;">
+                    <li class="sidebar-nav-item" style="padding-top: 1rem; margin-bottom: 3rem;">
                         <a href="{{ url_for('auth.logout') }}" class="sidebar-nav-link">
                             <span class="sidebar-nav-icon">🚪</span>
                             <span>Çıkış Yap</span>
