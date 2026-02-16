@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Duyuru Düzenle - Efesitesi Yönetimi{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📢 Duyuru Düzenle</h1>
+    <a href="{{ url_for('announcements.list_announcements') }}" class="btn btn-secondary">← Geri Dön</a>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="title">Başlık *</label>
+            <input type="text" class="form-control" id="title" name="title" value="{{ announcement.title }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="content">İçerik *</label>
+            <textarea class="form-control" id="content" name="content" rows="8"
+                required>{{ announcement.content }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="is_active" {% if announcement.is_active %}checked{% endif %}>
+                <span>Aktif</span>
+            </label>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a href="{{ url_for('announcements.list_announcements') }}" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
